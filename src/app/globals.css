@@ -1,20 +1,57 @@
 /* =========================
-   Global Styles
+   Design Tokens
 ========================= */
 
 :root {
+    color-scheme: light;
+
     --primary-blue: #163B5C;
     --primary-teal: #176B78;
     --accent-teal: #36A6A0;
-    --light-teal: #E8F3F4;
 
     --background: #F4F7FA;
+    --surface: #FFFFFF;
+
     --text-primary: #253746;
     --text-secondary: #64748B;
+
+    --border-color: #E2E8F0;
+
+    --card-radius: 12px;
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
+
+/* =========================
+   Dark Theme
+========================= */
+
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary-blue: #8BB9D9;
+    --primary-teal: #36A6A0;
+    --accent-teal: #55C5BD;
+
+    --background: #172A3A;
+    --surface: #253746;
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #CBD5E1;
+
+    --border-color: #405466;
+
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+/* =========================
+   Global Styles
+========================= */
 
 * {
     box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
 }
 
 body {
@@ -23,4 +60,121 @@ body {
     background-color: var(--background);
     color: var(--text-primary);
     font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================
+   Shared Components
+========================= */
+
+.app-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.25rem;
+}
+
+
+/* =========================
+   Dashboard Cards
+========================= */
+
+.dashboard-card {
+    min-height: 120px;
+    height: 100%;
+    border: 1px solid var(--card-border);
+    background-color: var(--card-tint);
+}
+
+.dashboard-card h3 {
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.dashboard-card p {
+    margin: 0;
+    color: var(--card-accent);
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+/* =========================
+   Dashboard Card Colours
+========================= */
+
+.dashboard-card--blue {
+    --card-accent: #6689AD;
+    --card-border: #DCE6F0;
+    --card-tint: #F8FAFC;
+}
+
+.dashboard-card--teal {
+    --card-accent: #659C96;
+    --card-border: #D8EAE7;
+    --card-tint: #F7FAF9;
+}
+
+.dashboard-card--coral {
+    --card-accent: #C98787;
+    --card-border: #F0DEDE;
+    --card-tint: #FCF9F9;
+}
+
+.dashboard-card--amber {
+    --card-accent: #B99A61;
+    --card-border: #EDE5D5;
+    --card-tint: #FBFAF6;
+}
+
+/* =========================
+   Dark Theme Card Colours
+========================= */
+
+[data-theme="dark"] .dashboard-card--blue {
+    --card-accent: #A1C5E8;
+    --card-border: #49647D;
+    --card-tint: #293D50;
+}
+
+[data-theme="dark"] .dashboard-card--teal {
+    --card-accent: #8BD0C5;
+    --card-border: #416A65;
+    --card-tint: #293F3D;
+}
+
+[data-theme="dark"] .dashboard-card--coral {
+    --card-accent: #E5A4A4;
+    --card-border: #795253;
+    --card-tint: #493738;
+}
+
+[data-theme="dark"] .dashboard-card--amber {
+    --card-accent: #E5C47F;
+    --card-border: #746344;
+    --card-tint: #463F32;
+}
+
+
+/* =========================
+   Dashboard Panels
+========================= */
+
+.dashboard-panel {
+    min-height: 220px;
+    height: 100%;
+}
+
+.dashboard-panel h2 {
+    margin: 0 0 1rem;
+    color: var(--primary-blue);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.dashboard-panel p {
+    margin: 0;
+    color: var(--text-secondary);
 }
