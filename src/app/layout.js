@@ -1,6 +1,7 @@
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
-import Header from "../components/layout/Header/Header";
-import Footer from "../components/layout/Footer/Footer";
+import Header from "../components/layout/Header";
+
 
 export default function RootLayout({ children }) {
     return (
@@ -10,7 +11,6 @@ export default function RootLayout({ children }) {
 
                 {children}
 
-                <Footer />
             </body>
         </html>
     );
