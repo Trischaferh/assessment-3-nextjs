@@ -1,0 +1,211 @@
+
+/* =========================
+   Tasks Introduction
+========================= */
+
+.tasks-intro h1 {
+    margin-bottom: 0.4rem;
+    color: var(--primary-blue);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.tasks-intro p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+/* =========================
+   New Task Button
+========================= */
+
+.new-task-button {
+    padding: 0.65rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--primary-teal);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.new-task-button:hover {
+    background-color: var(--primary-blue);
+}
+
+.new-task-button:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+/* =========================
+   Task Filters
+========================= */
+
+.task-filters {
+    padding: 1.2rem;
+}
+
+.task-filters .form-label {
+    margin-bottom: 0.4rem;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.task-filters .form-select {
+    border-color: var(--border-color);
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
+.task-filters .form-select:focus {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 0.2rem rgba(54, 166, 160, 0.2);
+}
+
+/* =========================
+   Task Tabs
+========================= */
+
+.task-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.task-tab {
+    padding: 0.65rem 1rem;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.task-tab:hover {
+    color: var(--primary-teal);
+}
+
+.task-tab.active {
+    border-bottom-color: var(--accent-teal);
+    color: var(--primary-teal);
+    font-weight: 600;
+}
+
+.task-tab:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+}
+
+/* =========================
+   Task List
+========================= */
+
+.task-list {
+    padding: 0;
+    overflow: hidden;
+}
+
+.task-list .table {
+    color: var(--text-primary);
+}
+
+.task-list .table th {
+    padding: 1rem;
+    border-bottom: none;
+    background-color: var(--primary-teal);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.task-list .table td {
+    padding: 1rem;
+    border-color: var(--border-color);
+    font-size: 0.9rem;
+}
+
+.task-list .table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.task-name {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* =========================
+   Task Status Labels
+========================= */
+
+.task-status {
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.task-status--to-do {
+    background-color: #E9EDF2;
+    color: #526171;
+}
+
+.task-status--in-progress {
+    background-color: #E0EDF8;
+    color: #356D9C;
+}
+
+.task-status--completed {
+    background-color: #E1F2E8;
+    color: #347A50;
+}
+
+/* =========================
+   Dark Theme - Status Labels
+========================= */
+
+[data-theme="dark"] .task-status--to-do {
+    background-color: #394A5A;
+    color: #D5DEE7;
+}
+
+[data-theme="dark"] .task-status--in-progress {
+    background-color: #29465D;
+    color: #A9D1F1;
+}
+
+[data-theme="dark"] .task-status--completed {
+    background-color: #294B3A;
+    color: #A9DFBA;
+}
+
+/* =========================
+   Dark Theme - Task Table
+========================= */
+
+[data-theme="dark"] .task-list {
+    background-color: var(--surface);
+}
+
+[data-theme="dark"] .task-list .table {
+    --bs-table-bg: var(--surface);
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-color);
+    --bs-table-striped-bg: var(--background);
+    --bs-table-hover-bg: var(--background);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .task-list .table td {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
