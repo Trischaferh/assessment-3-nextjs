@@ -1,16 +1,29 @@
 
+
 /* =========================
    Header
 ========================= */
 
-header {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 15px 0;
+.site-header {
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .header-container {
     max-width: 1200px;
+}
+
+/* =========================
+   Header Top Row
+========================= */
+
+.header-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
 }
 
 /* =========================
@@ -20,105 +33,120 @@ header {
 .header-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0.75rem;
+    color: inherit;
+    text-decoration: none;
 }
 
 .brand-logo {
-    width: 60px;
-    height: 60px;
-    background-color: var(--light-teal);
-    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
-}
-
-.brand-text h1 {
-    margin: 0;
-    color: var(--primary-blue);
-    font-size: 26px;
+    border-radius: 12px;
+    background-color: var(--primary-teal);
+    color: #ffffff;
+    font-size: 1rem;
     font-weight: 700;
 }
 
-.brand-text small {
-    color: var(--text-secondary);
-    font-size: 12px;
-}
-
-/* =========================
-   Hamburger
-========================= */
-
-.hamburger-button {
-    background: none;
-    border: none;
-    padding: 8px;
+.brand-text {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    cursor: pointer;
 }
 
-.hamburger-button span {
-    display: block;
-    width: 25px;
-    height: 3px;
-    background-color: var(--primary-blue);
-    border-radius: 3px;
+.brand-name {
+    color: var(--primary-blue);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.brand-credit {
+    margin-top: 0.2rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
 }
 
 /* =========================
-   Navigation
+   Header Bottom Row
 ========================= */
+
+.header-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+}
+
+/* =========================
+   Navigation Pill
+========================= */
+
+.header-nav {
+    display: inline-flex;
+    padding: 0.35rem;
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+}
 
 .header-nav ul {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 0.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
 .header-nav a {
+    display: block;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
     color: var(--text-primary);
-    text-decoration: none;
-    font-size: 15px;
+    font-size: 0.9rem;
     font-weight: 500;
-    transition: color 0.2s ease;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
-
-/* =========================
-   Navigation Hover and Focus
-========================= */
 
 .header-nav a:hover {
     color: var(--primary-teal);
+    background-color: var(--surface);
+}
+
+.header-nav a.active {
+    background-color: var(--surface);
+    color: var(--primary-teal);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    font-weight: 500;
 }
 
 .header-nav a:focus-visible {
-    color: var(--primary-teal);
     outline: 2px solid var(--accent-teal);
-    outline-offset: 4px;
-    border-radius: 3px;
+    outline-offset: 2px;
 }
 
 /* =========================
-   Account
+   Sign In Button
 ========================= */
 
-.header-account {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
 .signin-button {
-    display: inline-block;
-    padding: 9px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
     background-color: var(--primary-teal);
     color: #ffffff;
-    text-decoration: none;
+    font-size: 0.9rem;
     font-weight: 600;
-    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
     transition: background-color 0.2s ease;
 }
 
@@ -132,22 +160,36 @@ header {
     outline-offset: 3px;
 }
 
-.account-icon {
-    display: flex;
+/* =========================
+   Mobile Navigation Button
+========================= */
+
+.hamburger-button {
+    display: none;
     align-items: center;
     justify-content: center;
-    color: var(--primary-blue);
-    text-decoration: none;
+    flex-direction: column;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--background);
+    cursor: pointer;
 }
 
-.account-icon:hover {
-    color: var(--primary-teal);
+.hamburger-button span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--text-primary);
 }
 
-.account-icon:focus-visible {
+.hamburger-button:focus-visible {
     outline: 2px solid var(--accent-teal);
-    outline-offset: 4px;
-    border-radius: 4px;
+    outline-offset: 3px;
 }
 
 /* =========================
@@ -155,21 +197,70 @@ header {
 ========================= */
 
 @media (max-width: 800px) {
-    .header-container {
-        padding-top: 10px;
-        padding-bottom: 10px;
+    .header-top-row {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
     }
 
     .brand-logo {
-        width: 45px;
-        height: 45px;
+        width: 42px;
+        height: 42px;
     }
 
-    .brand-text h1 {
-        font-size: 22px;
+    .brand-name {
+        font-size: 1.2rem;
+    }
+
+    .header-bottom-row {
+        position: relative;
+        justify-content: flex-start;
+        padding-bottom: 0.75rem;
     }
 
     .hamburger-button {
-        margin-left: 4px;
+        display: flex;
     }
+
+    .header-nav {
+        display: none;
+        position: absolute;
+        top: calc(100% - 0.25rem);
+        left: 0;
+        right: 0;
+        z-index: 10;
+        padding: 0.5rem;
+        border-radius: 12px;
+        background-color: var(--surface);
+        box-shadow: var(--card-shadow);
+    }
+
+    .header-nav.is-open {
+        display: block;
+    }
+
+    .header-nav ul {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .header-nav a {
+        border-radius: 8px;
+    }
+
+    .header-nav a.active {
+        background-color: var(--background);
+        box-shadow: none;
+    }
+
+    .signin-button {
+        margin-left: auto;
+    }
+}
+
+/* =========================
+   Scrollbar Layout
+========================= */
+
+html {
+    overflow-y: scroll;
 }
