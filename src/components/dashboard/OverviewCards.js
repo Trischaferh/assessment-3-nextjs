@@ -1,24 +1,24 @@
 
-export default function OverviewCards() {
+export default function OverviewCards({ stats }) {
     const cards = [
         {
-            title: "Total Tasks",
-            value: "Placeholder",
+            title: "Total Projects",
+            value: stats.totalProjects,
             style: "blue"
         },
         {
             title: "Open Tasks",
-            value: "Placeholder",
+            value: stats.openTasks,
             style: "teal"
         },
         {
             title: "Overdue Tasks",
-            value: "Placeholder",
+            value: stats.overdueTasks,
             style: "coral"
         },
         {
             title: "Milestones Due",
-            value: "Placeholder",
+            value: stats.milestonesDue,
             style: "amber"
         }
     ];
