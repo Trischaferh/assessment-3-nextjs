@@ -1,8 +1,8 @@
-import api from "./api";
+import authenticatedRequest from "./authenticatedApi";
 
 export async function testEndpoint(endpoint) {
     try {
-        const response = await api.get(endpoint);
+        const response = await authenticatedRequest(endpoint);
 
         console.log(`${endpoint} response:`, response.data);
 
