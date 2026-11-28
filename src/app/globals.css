@@ -1,3 +1,4 @@
+
 /* =========================
    Design Tokens
 ========================= */
@@ -21,6 +22,7 @@
     --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
+
 /* =========================
    Dark Theme
 ========================= */
@@ -42,6 +44,8 @@
 
     --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
+
+
 /* =========================
    Global Styles
 ========================= */
@@ -101,6 +105,7 @@ body {
     font-weight: 700;
 }
 
+
 /* =========================
    Dashboard Card Colours
 ========================= */
@@ -128,6 +133,7 @@ body {
     --card-border: #EDE5D5;
     --card-tint: #FBFAF6;
 }
+
 
 /* =========================
    Dark Theme Card Colours
@@ -177,4 +183,254 @@ body {
 .dashboard-panel p {
     margin: 0;
     color: var(--text-secondary);
+}
+
+
+/* =========================
+   Project Summary Cards
+========================= */
+
+.project-summary-card {
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--card-shadow);
+}
+
+.project-summary-card:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   Project Tab Navigation
+========================= */
+
+.project-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+}
+
+.project-tab {
+    display: block;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.project-tab:hover {
+    color: var(--primary-teal);
+    background-color: var(--surface);
+}
+
+.project-tab.active {
+    background-color: var(--surface);
+    color: var(--primary-teal);
+    box-shadow: var(--card-shadow);
+}
+
+.project-tab:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+}
+
+
+/* =========================
+   Project Detail Header
+========================= */
+
+.project-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.project-detail-heading {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.project-detail-heading h1 {
+    margin-bottom: 0.75rem;
+}
+
+.project-detail-heading p {
+    max-width: 600px;
+    margin-bottom: 0;
+}
+
+
+
+/* =========================
+   Project Image Placeholder
+========================= */
+
+.project-image-area {
+    flex: 0 1 420px;
+    width: 100%;
+    min-width: 0;
+}
+
+.project-image-placeholder {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+
+    padding: 1rem;
+    border: 1px solid #D5E9E7;
+    border-radius: var(--card-radius);
+    background: linear-gradient(135deg, #E8F3F4, #D5E9E7);
+    color: var(--primary-teal);
+}
+
+
+
+
+/* =========================
+   Project Image Dialog
+========================= */
+
+.project-image-dialog {
+    width: min(420px, calc(100% - 2rem));
+    max-width: 100%;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.project-image-dialog::backdrop {
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.project-image-dialog-content {
+    padding: 1.25rem;
+}
+
+.project-image-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.project-image-dialog-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.project-image-dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.project-image-dialog-close:hover {
+    background-color: var(--background);
+    color: var(--text-primary);
+}
+
+.project-image-dialog-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2rem 1rem;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.project-image-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.project-image-dialog button:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   Project Detail Responsive
+========================= */
+
+@media (max-width: 767px) {
+    .project-detail-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+
+    .project-detail-heading {
+        width: 100%;
+    }
+
+    .project-image-area {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+
+/* =========================
+   Mobile Project Tabs
+========================= */
+
+@media (max-width: 575px) {
+    .project-tabs {
+        display: flex;
+        width: 100%;
+        border-radius: 16px;
+    }
+
+    .project-tab {
+        flex: 1 1 auto;
+        padding: 0.55rem 0.6rem;
+        font-size: 0.85rem;
+    }
 }
