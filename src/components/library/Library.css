@@ -1,0 +1,371 @@
+
+/* =========================
+   Library Page
+========================= */
+
+.library-page-header h1 {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.library-page-header p {
+    color: var(--text-secondary);
+    margin-bottom: 0;
+}
+
+/* =========================
+   Library Tabs
+========================= */
+
+.library-tabs {
+    display: flex;
+    gap: 1.75rem;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+}
+
+.library-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.15rem;
+    margin-bottom: -1px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.library-tab:hover {
+    color: var(--primary-teal);
+}
+
+.library-tab.active {
+    color: var(--primary-teal);
+    border-bottom-color: var(--accent-teal);
+}
+
+.library-tab:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+.library-tab-count {
+    background-color: var(--background);
+    color: var(--text-secondary);
+    border-radius: 20px;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+/* =========================
+   Attachment Filters
+========================= */
+
+.attachment-filters {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.attachment-filters label {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+}
+
+.attachment-search {
+    flex: 1;
+    min-width: 180px;
+}
+
+.attachment-sort {
+    width: 155px;
+    flex-shrink: 0;
+}
+
+.attachment-page-size {
+    width: 105px;
+    flex-shrink: 0;
+}
+
+.attachment-add {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.attachment-filters .form-control,
+.attachment-filters .form-select {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.attachment-filters .form-control:focus,
+.attachment-filters .form-select:focus {
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 0.2rem rgba(54, 166, 160, 0.15);
+}
+
+.library-add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.9rem;
+    background-color: var(--primary-teal);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.library-add-button:hover {
+    background-color: var(--primary-blue);
+}
+
+.library-add-button:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+/* =========================
+   Attachment Table
+========================= */
+
+.library-table-wrapper {
+    overflow-x: auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+}
+
+.library-table {
+    width: 100%;
+    min-width: 650px;
+    margin-bottom: 0;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.library-table thead th {
+    padding: 0.9rem 1rem;
+    background-color: var(--primary-blue);
+    color: #FFFFFF;
+    border-bottom: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.library-table tbody td {
+    padding: 0.85rem 1rem;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.library-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================
+   Attachment File Details
+========================= */
+
+.attachment-file {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 200px;
+}
+
+.attachment-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+}
+
+.attachment-icon--pdf {
+    background-color: #F9EEEE;
+    color: #C96970;
+}
+
+.attachment-icon--word {
+    background-color: #EDF4FB;
+    color: #477FB5;
+}
+
+.attachment-icon--excel {
+    background-color: #E9F5F2;
+    color: #318F84;
+}
+
+.attachment-icon--csv {
+    background-color: #F8F1E2;
+    color: #A98032;
+}
+
+.attachment-icon--image {
+    background-color: #F0EDFA;
+    color: #806DB0;
+}
+
+.attachment-filename {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* =========================
+   Attachment Actions
+========================= */
+
+.attachment-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.attachment-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: var(--surface);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.attachment-action--edit {
+    color: #477FB5;
+}
+
+.attachment-action--edit:hover {
+    background-color: #EDF4FB;
+}
+
+.attachment-action--delete {
+    color: #C96970;
+}
+
+.attachment-action--delete:hover {
+    background-color: #F9EEEE;
+}
+
+.attachment-action:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+}
+
+/* =========================
+   Library List Footer
+========================= */
+
+.library-list-footer {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.library-list-footer p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+/* =========================
+   Dark Mode
+========================= */
+
+[data-theme="dark"] .attachment-icon--pdf {
+    background-color: #50363B;
+    color: #F09B9E;
+}
+
+[data-theme="dark"] .attachment-icon--word {
+    background-color: #293F55;
+    color: #A5CCF2;
+}
+
+[data-theme="dark"] .attachment-icon--excel {
+    background-color: #254740;
+    color: #8BD9C9;
+}
+
+[data-theme="dark"] .attachment-icon--csv {
+    background-color: #4B402D;
+    color: #F0CD83;
+}
+
+[data-theme="dark"] .attachment-icon--image {
+    background-color: #3E3654;
+    color: #C5B5EF;
+}
+
+[data-theme="dark"] .attachment-action--edit:hover {
+    background-color: #293F55;
+}
+
+[data-theme="dark"] .attachment-action--delete:hover {
+    background-color: #50363B;
+}
+
+/* =========================
+   Responsive Layout
+========================= */
+
+@media (max-width: 767px) {
+    .attachment-filters {
+        flex-wrap: wrap;
+    }
+
+    .attachment-search {
+        flex-basis: 100%;
+    }
+
+    .attachment-sort,
+    .attachment-page-size {
+        flex: 1;
+        width: auto;
+    }
+
+    .attachment-add {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .library-tabs {
+        gap: 1.25rem;
+    }
+
+    .attachment-filters {
+        gap: 0.75rem;
+    }
+
+    .attachment-add {
+        flex-basis: 100%;
+    }
+
+    .library-add-button {
+        width: 100%;
+    }
+}
