@@ -4,6 +4,7 @@ import "./globals.css";
 
 import Header from "../components/layout/Header";
 import ThemeScript from "../components/ui/ThemeScript";
+import { cookies } from "next/headers";
 
 export const metadata = {
     title: "MyJamJar",
@@ -11,6 +12,7 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+    const isAuthenticated = cookies().has("workspace_token");
     return (
         <html lang="en" suppressHydrationWarning>
             <head>
@@ -18,7 +20,7 @@ export default function RootLayout({ children }) {
             </head>
 
             <body>
-                <Header />
+                <Header isAuthenticated={isAuthenticated} />
                 {children}
             </body>
         </html>

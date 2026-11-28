@@ -8,9 +8,22 @@ import { usePathname } from "next/navigation";
 import ThemeToggle from "../ui/ThemeToggle";
 import "./Header.css";
 
-export default function Header() {
+export default function Header({ isAuthenticated }) {
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
+    async function handleLogout() {
+        try {
+            const response = await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                window.location.href = "/login";
+            }
+        } catch (error) {
+            console.error("Logout failed:", error);
+        }
+    }
 
     const navLinks = [
         { label: "Dashboard", href: "/" },
@@ -91,9 +104,19 @@ export default function Header() {
                         </ul>
                     </nav>
 
-                    <Link href="/signin" className="signin-button">
-                        Sign In
-                    </Link>
+                    {isAuthenticated ? (
+                        <button
+                            type="button"
+                            className="signin-button"
+                            onClick={handleLogout}
+                        >
+                            Sign Out
+                        </button>
+                    ) : (
+                        <Link href="/login" className="signin-button">
+                            Sign In
+                        </Link>
+                    )}
 
                 </div>
             </div>
