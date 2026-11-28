@@ -2,10 +2,15 @@ import { NextResponse } from "next/server";
 
 export function middleware(request) {
     const token = request.cookies.get("workspace_token");
+    const pathname = request.nextUrl.pathname;
 
-    // Redirect signed-in users away from the login page
-    if (request.nextUrl.pathname === "/login" && token) {
-        return NextResponse.redirect(new URL("/", request.url));
+    // Handle the login page separately
+    if (pathname === "/login") {
+        if (token) {
+            return NextResponse.redirect(new URL("/", request.url));
+        }
+
+        return NextResponse.next();
     }
 
     // Redirect visitors without a token to the login page
@@ -13,6 +18,7 @@ export function middleware(request) {
         return NextResponse.redirect(new URL("/login", request.url));
     }
 
+    // Allow authenticated visitors to continue
     return NextResponse.next();
 }
 
