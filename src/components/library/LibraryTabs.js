@@ -1,27 +1,69 @@
 
 "use client";
 
-import { useState } from "react";
-import attachments from "../../data/attachments";
-import timeLogs from "../../data/timeLogs";
+import { useState, useEffect } from "react";
 import AttachmentFilters from "./AttachmentFilters";
 import AttachmentList from "./AttachmentList";
 
 export default function LibraryTabs() {
     const [activeTab, setActiveTab] = useState("attachments");
+    const [attachments, setAttachments] = useState([]);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        async function fetchAttachments() {
+            try {
+                const response = await fetch("/api/attachments");
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch attachments.");
+                }
+
+                const result = await response.json();
+                setAttachments(result.data || []);
+
+            } catch (error) {
+                console.error("Error loading attachments:", error);
+                setError("Unable to load attachments.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchAttachments();
+    }, []);
+
+    // Filter attachments by filename or uploader.
+    const filteredAttachments = attachments.filter((attachment) => {
+        const filename = attachment.file_path?.split("/").pop() || "";
+        const uploader = attachment.uploaded_by?.name || "";
+
+        const search = searchTerm.toLowerCase();
+
+        return (
+            filename.toLowerCase().includes(search) ||
+            uploader.toLowerCase().includes(search)
+        );
+    });
 
     return (
         <section className="library-content">
 
             {/* Tab navigation */}
-            <div className="library-tabs" role="tablist" aria-label="Library sections">
+            <div
+                className="app-tabs"
+                role="tablist"
+                aria-label="Library sections"
+            >
                 <button
                     type="button"
                     role="tab"
                     id="attachments-tab"
                     aria-selected={activeTab === "attachments"}
                     aria-controls="attachments-panel"
-                    className={`library-tab ${activeTab === "attachments" ? "active" : ""}`}
+                    className={`app-tab ${activeTab === "attachments" ? "active" : ""}`}
                     onClick={() => setActiveTab("attachments")}
                 >
                     Attachments
@@ -34,11 +76,11 @@ export default function LibraryTabs() {
                     id="time-logs-tab"
                     aria-selected={activeTab === "timeLogs"}
                     aria-controls="time-logs-panel"
-                    className={`library-tab ${activeTab === "timeLogs" ? "active" : ""}`}
+                    className={`app-tab ${activeTab === "timeLogs" ? "active" : ""}`}
                     onClick={() => setActiveTab("timeLogs")}
                 >
                     Time Logs
-                    <span className="library-tab-count">{timeLogs.length}</span>
+                    <span className="library-tab-count">0</span>
                 </button>
             </div>
 
@@ -50,8 +92,21 @@ export default function LibraryTabs() {
                     aria-labelledby="attachments-tab"
                     className="library-tab-panel"
                 >
-                    <AttachmentFilters />
-                    <AttachmentList />
+                    <AttachmentFilters
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
+                    />
+
+                    {loading ? (
+                        <p>Loading attachments...</p>
+                    ) : error ? (
+                        <p role="alert">{error}</p>
+                    ) : (
+                        <AttachmentList
+                            attachments={filteredAttachments}
+                            totalCount={attachments.length}
+                        />
+                    )}
                 </div>
             ) : (
                 <div

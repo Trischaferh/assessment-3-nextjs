@@ -1,5 +1,5 @@
 
-export default function AttachmentFilters() {
+export default function AttachmentFilters({ searchTerm, onSearchChange }) {
     return (
         <div className="attachment-filters">
 
@@ -11,6 +11,8 @@ export default function AttachmentFilters() {
                     id="attachment-search"
                     className="form-control"
                     placeholder="Search attachments..."
+                    value={searchTerm}
+                    onChange={(event) => onSearchChange(event.target.value)}
                 />
             </div>
 
@@ -21,24 +23,10 @@ export default function AttachmentFilters() {
                     id="attachment-sort"
                     className="form-select"
                     defaultValue="newest"
+                    disabled
+                    title="Date sorting is unavailable because the API does not provide an attachment date."
                 >
                     <option value="newest">Newest first</option>
-                    <option value="oldest">Oldest first</option>
-                </select>
-            </div>
-
-            {/* Items per page */}
-            <div className="attachment-page-size">
-                <label htmlFor="attachment-page-size">Per page</label>
-                <select
-                    id="attachment-page-size"
-                    className="form-select"
-                    defaultValue="10"
-                >
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                    <option value="30">30</option>
-                    <option value="50">50</option>
                 </select>
             </div>
 

@@ -1,8 +1,7 @@
 
-import attachments from "../../data/attachments";
 import AttachmentRow from "./AttachmentRow";
 
-export default function AttachmentList() {
+export default function AttachmentList({ attachments, totalCount }) {
     return (
         <div className="library-table-wrapper">
             <table className="table library-table">
@@ -17,18 +16,26 @@ export default function AttachmentList() {
                 </thead>
 
                 <tbody>
-                    {attachments.map((attachment) => (
-                        <AttachmentRow
-                            key={attachment.id}
-                            attachment={attachment}
-                        />
-                    ))}
+                    {attachments.length > 0 ? (
+                        attachments.map((attachment) => (
+                            <AttachmentRow
+                                key={attachment.id}
+                                attachment={attachment}
+                            />
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="5">
+                                No attachments found.
+                            </td>
+                        </tr>
+                    )}
                 </tbody>
             </table>
 
             <div className="library-list-footer">
                 <p>
-                    Showing 1–{attachments.length} of {attachments.length} attachments
+                    Showing {attachments.length} of {totalCount} attachments
                 </p>
             </div>
         </div>

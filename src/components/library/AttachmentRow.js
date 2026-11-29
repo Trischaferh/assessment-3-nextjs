@@ -3,61 +3,96 @@ import {
     FileText,
     FileSpreadsheet,
     FileImage,
-    File
+    File,
+    Download
 } from "lucide-react";
 
 const fileIcons = {
     pdf: FileText,
-    word: FileText,
-    excel: FileSpreadsheet,
+    doc: FileText,
+    docx: FileText,
+    xls: FileSpreadsheet,
+    xlsx: FileSpreadsheet,
     csv: FileSpreadsheet,
-    image: FileImage
+    jpg: FileImage,
+    jpeg: FileImage,
+    png: FileImage,
+    gif: FileImage
 };
 
 const fileColours = {
     pdf: "attachment-icon--pdf",
-    word: "attachment-icon--word",
-    excel: "attachment-icon--excel",
+    doc: "attachment-icon--word",
+    docx: "attachment-icon--word",
+    xls: "attachment-icon--excel",
+    xlsx: "attachment-icon--excel",
     csv: "attachment-icon--csv",
-    image: "attachment-icon--image"
+    jpg: "attachment-icon--image",
+    jpeg: "attachment-icon--image",
+    png: "attachment-icon--image",
+    gif: "attachment-icon--image"
 };
 
-export default function AttachmentRow({ attachment }) {
-    const Icon = fileIcons[attachment.fileType] || File;
+export default function AttachmentRow({ attachment, onEdit }) {
+    const filename = attachment.file_path?.split("/").pop() || "Unknown file";
 
-    const formattedDate = new Date(
-        `${attachment.dateAdded}T00:00:00`
-    ).toLocaleDateString("en-AU", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-    });
+    const displayFilename = filename.length > 45
+        ? `${filename.substring(0, 42)}...`
+        : filename;
+
+    const fileType = filename.includes(".")
+        ? filename.split(".").pop().toLowerCase()
+        : "";
+
+    const Icon = fileIcons[fileType] || File;
 
     return (
         <tr>
-            <td>
+            {/* File */}
+            <td data-label="File">
                 <div className="attachment-file">
-                    <div className={`attachment-icon ${fileColours[attachment.fileType] || ""}`}>
+                    <div className={`attachment-icon ${fileColours[fileType] || ""}`}>
                         <Icon size={20} aria-hidden="true" />
                     </div>
-                    <span className="attachment-filename">
-                        {attachment.filename}
+
+                    <span
+                        className="attachment-filename"
+                        title={filename}
+                    >
+                        {displayFilename}
+                    </span>
+
+                    {/* Download placeholder */}
+                    <span
+                        className="attachment-download"
+                        title="Download functionality coming soon"
+                        aria-label="Download not available yet"
+                    >
+                        <Download size={14} aria-hidden="true" />
+                        <span>Download</span>
                     </span>
                 </div>
             </td>
 
-            <td>{attachment.fileType.toUpperCase()}</td>
+            {/* File type */}
+            <td data-label="Type">
+                {fileType ? fileType.toUpperCase() : "Unknown"}
+            </td>
 
-            <td>{attachment.fileSize}</td>
+            {/* File size */}
+            <td data-label="Size">—</td>
 
-            <td>{formattedDate}</td>
+            {/* Date added */}
+            <td data-label="Date Added">—</td>
 
-            <td>
+            {/* Actions */}
+            <td data-label="Actions">
                 <div className="attachment-actions">
                     <button
                         type="button"
                         className="attachment-action attachment-action--edit"
-                        aria-label={`Edit ${attachment.filename}`}
+                        aria-label={`Edit ${filename}`}
+                        onClick={() => onEdit(attachment)}
                     >
                         <span aria-hidden="true">✎</span>
                     </button>
@@ -65,7 +100,7 @@ export default function AttachmentRow({ attachment }) {
                     <button
                         type="button"
                         className="attachment-action attachment-action--delete"
-                        aria-label={`Delete ${attachment.filename}`}
+                        aria-label={`Delete ${filename}`}
                     >
                         <span aria-hidden="true">×</span>
                     </button>
