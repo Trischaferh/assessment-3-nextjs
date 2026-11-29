@@ -26,6 +26,23 @@
     height: 100%;
 }
 
+.person-card-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.person-card-button:focus-visible {
+    outline: 3px solid var(--accent-teal);
+    outline-offset: -3px;
+}
+
 .person-card-image {
     width: 100%;
     aspect-ratio: 5 / 4;
@@ -54,7 +71,7 @@
     letter-spacing: 2px;
 }
 
-/* Placeholder gradients */
+/* Placeholder Gradients */
 
 .placeholder--blue {
     background: linear-gradient(145deg, #496C91, #8299B4);
@@ -97,7 +114,7 @@
 
 
 /* =========================
-   Assigned Tasks
+   Open Tasks
 ========================= */
 
 .person-card-task-total {
@@ -106,7 +123,6 @@
     align-items: center;
     padding: 0.65rem 0;
     border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
     color: var(--text-secondary);
     font-size: 0.85rem;
 }
@@ -118,14 +134,203 @@
 
 
 /* =========================
-   Task Status
+   Person Details Modal
 ========================= */
 
-.person-card-task-status {
+.person-modal {
+    width: min(600px, calc(100% - 2rem));
+    max-height: 85vh;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    color: var(--text-primary);
+    overflow-y: auto;
+}
+
+.person-modal::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.person-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.person-modal-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.person-modal-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #367D7A, #82B1A9);
+}
+
+.person-modal-avatar span {
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.person-modal-identity h2 {
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.person-modal-identity p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+    margin-bottom: 0.35rem;
+}
+
+.person-modal-joined {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.person-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--background);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.person-modal-close:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 2px;
+}
+
+
+/* =========================
+   Verification Status
+========================= */
+
+.person-modal-verification {
+    margin-top: 1rem;
+}
+
+.person-verified,
+.person-unverified {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.person-verified {
+    background: #E7F4EC;
+    color: #287747;
+}
+
+.person-unverified {
+    background: var(--background);
+    color: var(--text-secondary);
+}
+
+
+/* =========================
+   Assigned Tasks
+========================= */
+
+.person-modal-tasks {
+    margin-top: 1.5rem;
+}
+
+.person-modal-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.person-modal-section-heading h3 {
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.person-modal-section-heading > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.4rem;
+    border-radius: 20px;
+    background: var(--background);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.person-task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.person-task-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.person-task-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.person-task-details strong {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.person-task-details > span {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.person-task-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.85rem;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    flex-shrink: 0;
 }
 
 .person-status {
@@ -134,6 +339,7 @@
     border-radius: 20px;
     font-size: 0.7rem;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .person-status--progress {
@@ -144,6 +350,15 @@
 .person-status--overdue {
     background-color: #F9EEEE;
     color: #C96970;
+}
+
+.person-no-tasks {
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-align: center;
 }
 
 
@@ -159,4 +374,42 @@
 [data-theme="dark"] .person-status--overdue {
     background-color: #50363B;
     color: #F09B9E;
+}
+
+[data-theme="dark"] .person-verified {
+    background: #244633;
+    color: #9DDBB1;
+}
+
+
+/* =========================
+   Responsive Modal
+========================= */
+
+@media (max-width: 480px) {
+    .person-modal {
+        padding: 1rem;
+    }
+
+    .person-modal-identity {
+        gap: 0.75rem;
+    }
+
+    .person-modal-avatar {
+        width: 52px;
+        height: 52px;
+    }
+
+    .person-modal-identity h2 {
+        font-size: 1.05rem;
+    }
+
+    .person-task-list li {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .person-task-badges {
+        justify-content: flex-start;
+    }
 }
