@@ -1,20 +1,32 @@
+
 import { cookies } from "next/headers";
 import api from "./api";
 
-export default async function authenticatedRequest(endpoint) {
+/* =========================
+   Authenticated API Request
+========================= */
 
-    // Read the authentication token from the cookie
+export default async function authenticatedRequest(endpoint, options = {}) {
     const cookieStore = cookies();
     const token = cookieStore.get("workspace_token")?.value;
 
-    // Check that a token exists
     if (!token) {
         throw new Error("User is not authenticated.");
     }
 
-    // Send an authenticated API request
-    return api.get(endpoint, {
+    const {
+        method = "get",
+        data,
+        ...config
+    } = options;
+
+    return api.request({
+        url: endpoint,
+        method,
+        data,
+        ...config,
         headers: {
+            ...config.headers,
             Authorization: `Bearer ${token}`
         }
     });
