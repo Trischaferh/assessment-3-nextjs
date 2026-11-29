@@ -208,10 +208,10 @@ body {
 
 
 /* =========================
-   Project Tab Navigation
+   Shared Tab Navigation
 ========================= */
 
-.project-tabs {
+.app-tabs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -221,7 +221,7 @@ body {
     border-radius: 999px;
 }
 
-.project-tab {
+.app-tab {
     display: block;
     padding: 0.6rem 1rem;
     border: none;
@@ -235,18 +235,18 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.project-tab:hover {
+.app-tab:hover {
     color: var(--primary-teal);
     background-color: var(--surface);
 }
 
-.project-tab.active {
+.app-tab.active {
     background-color: var(--surface);
     color: var(--primary-teal);
     box-shadow: var(--card-shadow);
 }
 
-.project-tab:focus-visible {
+.app-tab:focus-visible {
     outline: 2px solid var(--accent-teal);
     outline-offset: 2px;
 }
@@ -418,17 +418,17 @@ body {
 
 
 /* =========================
-   Mobile Project Tabs
+   Mobile Tab Navigation
 ========================= */
 
 @media (max-width: 575px) {
-    .project-tabs {
+    .app-tabs {
         display: flex;
         width: 100%;
         border-radius: 16px;
     }
 
-    .project-tab {
+    .app-tab {
         flex: 1 1 auto;
         padding: 0.55rem 0.6rem;
         font-size: 0.85rem;
