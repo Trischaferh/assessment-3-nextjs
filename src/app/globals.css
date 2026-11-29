@@ -68,6 +68,43 @@ body {
 
 
 /* =========================
+   Global Headings
+========================= */
+
+h1 {
+    margin-bottom: 0.4rem;
+    color: var(--primary-blue);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+h2 {
+    margin: 0 0 1rem;
+    color: var(--primary-blue);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+
+/* =========================
+   Dashboard Links
+========================= */
+
+.dashboard-link,
+.dashboard-link:visited,
+.dashboard-link:active {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.dashboard-link:hover,
+.dashboard-link:focus {
+    color: var(--primary-teal);
+    text-decoration: none;
+}
+
+
+/* =========================
    Shared Components
 ========================= */
 
@@ -175,7 +212,6 @@ body {
 
 .dashboard-panel h2 {
     margin: 0 0 1rem;
-    color: var(--primary-blue);
     font-size: 1.2rem;
     font-weight: 600;
 }
@@ -183,6 +219,15 @@ body {
 .dashboard-panel p {
     margin: 0;
     color: var(--text-secondary);
+}
+
+
+/* =========================
+   Dashboard Task Dates
+========================= */
+
+.dashboard-task-date--overdue {
+    color: #C98787;
 }
 
 
@@ -278,7 +323,6 @@ body {
 }
 
 
-
 /* =========================
    Project Image Placeholder
 ========================= */
@@ -308,8 +352,6 @@ body {
     background: linear-gradient(135deg, #E8F3F4, #D5E9E7);
     color: var(--primary-teal);
 }
-
-
 
 
 /* =========================

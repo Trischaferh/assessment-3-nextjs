@@ -4,6 +4,11 @@
 import { useState, useEffect } from "react";
 import AttachmentFilters from "./AttachmentFilters";
 import AttachmentList from "./AttachmentList";
+import EditAttachmentModal from "./EditAttachmentModal";
+
+/* =========================
+   Library Tabs
+========================= */
 
 export default function LibraryTabs() {
     const [activeTab, setActiveTab] = useState("attachments");
@@ -11,6 +16,7 @@ export default function LibraryTabs() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [selectedAttachment, setSelectedAttachment] = useState(null);
 
     useEffect(() => {
         async function fetchAttachments() {
@@ -34,6 +40,12 @@ export default function LibraryTabs() {
 
         fetchAttachments();
     }, []);
+
+    // Store the attachment selected for editing.
+    function handleEdit(attachment) {
+        console.log("Edit clicked:", attachment);
+        setSelectedAttachment(attachment);
+    }
 
     // Filter attachments by filename or uploader.
     const filteredAttachments = attachments.filter((attachment) => {
@@ -105,6 +117,7 @@ export default function LibraryTabs() {
                         <AttachmentList
                             attachments={filteredAttachments}
                             totalCount={attachments.length}
+                            onEdit={handleEdit}
                         />
                     )}
                 </div>
@@ -118,6 +131,12 @@ export default function LibraryTabs() {
                     <p>Time logs will appear here.</p>
                 </div>
             )}
+
+            {/* Edit attachment modal */}
+            <EditAttachmentModal
+                attachment={selectedAttachment}
+                onClose={() => setSelectedAttachment(null)}
+            />
 
         </section>
     );

@@ -1,0 +1,95 @@
+
+/* =========================
+   About Page
+========================= */
+
+.about-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    color: var(--text-primary);
+}
+
+/* =========================
+   Introduction
+========================= */
+
+.about-hero {
+    max-width: 800px;
+    margin-bottom: 2.5rem;
+}
+
+.about-hero h1 {
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+.about-hero p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* =========================
+   Dashboard Features
+========================= */
+
+.about-features h2 {
+    margin-bottom: 1.25rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.about-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.about-feature-card {
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    background-color: var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+.about-feature-card svg {
+    margin-bottom: 1rem;
+    color: var(--primary-teal);
+}
+
+.about-feature-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.about-feature-card p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* =========================
+   Closing Text
+========================= */
+
+.about-closing {
+    margin-top: 2rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* =========================
+   Responsive Layout
+========================= */
+
+@media (max-width: 575px) {
+    .about-feature-grid {
+        grid-template-columns: 1fr;
+    }
+}

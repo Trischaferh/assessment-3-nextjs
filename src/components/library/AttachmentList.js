@@ -1,7 +1,7 @@
 
 import AttachmentRow from "./AttachmentRow";
 
-export default function AttachmentList({ attachments, totalCount }) {
+export default function AttachmentList({ attachments, totalCount, onEdit }) {
     return (
         <div className="library-table-wrapper">
             <table className="table library-table">
@@ -21,6 +21,7 @@ export default function AttachmentList({ attachments, totalCount }) {
                             <AttachmentRow
                                 key={attachment.id}
                                 attachment={attachment}
+                                onEdit={onEdit}
                             />
                         ))
                     ) : (

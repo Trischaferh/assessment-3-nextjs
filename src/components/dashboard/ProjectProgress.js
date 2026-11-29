@@ -59,7 +59,7 @@ export default async function ProjectProgress() {
                             <div className="d-flex justify-content-between align-items-center gap-3 mb-2">
                                 <Link
                                     href={`/projects/${project.id}`}
-                                    className="fw-semibold text-decoration-none"
+                                    className="dashboard-link"
                                 >
                                     {project.name}
                                 </Link>

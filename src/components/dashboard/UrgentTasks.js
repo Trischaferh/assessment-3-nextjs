@@ -91,7 +91,7 @@ export default async function UrgentTasks() {
                                                 ? `/projects/${task.project.id}`
                                                 : "/projects"
                                         }
-                                        className="d-block text-decoration-none"
+                                        className="dashboard-link"
                                         aria-label={`Open project ${task.project?.name || "details"} for task ${task.name}`}
                                     >
                                         <div className="d-flex justify-content-between align-items-start gap-3">
@@ -114,8 +114,8 @@ export default async function UrgentTasks() {
                                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                             <span
                                                 className={`small ${isOverdue
-                                                        ? "text-danger fw-semibold"
-                                                        : "text-secondary"
+                                                    ? "dashboard-task-date--overdue fw-semibold"
+                                                    : "text-secondary"
                                                     }`}
                                             >
                                                 {isOverdue
