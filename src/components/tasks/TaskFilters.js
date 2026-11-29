@@ -1,8 +1,23 @@
 
-export default function TaskFilters() {
-    return (
-        <section className="task-filters app-card mb-4" aria-label="Task filters">
+/* =========================
+   Task Filters
+========================= */
 
+export default function TaskFilters({
+    projects = [],
+    assignees = [],
+    selectedProject,
+    setSelectedProject,
+    selectedAssignee,
+    setSelectedAssignee,
+    sortBy,
+    setSortBy
+}) {
+    return (
+        <section
+            className="task-filters app-card mb-4"
+            aria-label="Task filters"
+        >
             <div className="row g-3">
 
                 {/* Project Filter */}
@@ -14,13 +29,16 @@ export default function TaskFilters() {
                     <select
                         id="project-filter"
                         className="form-select"
-                        defaultValue="all"
+                        value={selectedProject}
+                        onChange={(event) => setSelectedProject(event.target.value)}
                     >
                         <option value="all">All Projects</option>
-                        <option value="website-redesign">Website Redesign</option>
-                        <option value="marketing-campaign">Marketing Campaign</option>
-                        <option value="brand-identity">Brand Identity</option>
-                        <option value="research-project">Research Project</option>
+
+                        {projects.map((project) => (
+                            <option key={project.id} value={project.id}>
+                                {project.name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
@@ -33,12 +51,16 @@ export default function TaskFilters() {
                     <select
                         id="assignee-filter"
                         className="form-select"
-                        defaultValue="all"
+                        value={selectedAssignee}
+                        onChange={(event) => setSelectedAssignee(event.target.value)}
                     >
                         <option value="all">Everyone</option>
-                        <option value="alex-morgan">Alex Morgan</option>
-                        <option value="jamie-lee">Jamie Lee</option>
-                        <option value="sam-taylor">Sam Taylor</option>
+
+                        {assignees.map((assignee) => (
+                            <option key={assignee.id} value={assignee.id}>
+                                {assignee.name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
@@ -51,7 +73,8 @@ export default function TaskFilters() {
                     <select
                         id="sort-filter"
                         className="form-select"
-                        defaultValue="due-date"
+                        value={sortBy}
+                        onChange={(event) => setSortBy(event.target.value)}
                     >
                         <option value="due-date">Due Date</option>
                         <option value="task-name">Task Name</option>

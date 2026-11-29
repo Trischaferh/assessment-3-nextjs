@@ -140,6 +140,32 @@
 }
 
 /* =========================
+   Clickable Task Names
+========================= */
+
+.task-name-button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--primary-teal);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.task-name-button:hover {
+    color: var(--accent-teal);
+    text-decoration: underline;
+}
+
+.task-name-button:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* =========================
    Task Status Labels
 ========================= */
 
@@ -153,35 +179,263 @@
     white-space: nowrap;
 }
 
+/* To Do */
+
+.task-status--todo,
 .task-status--to-do {
     background-color: #E9EDF2;
     color: #526171;
 }
 
+/* In Progress */
+
+.task-status--in_progress,
 .task-status--in-progress {
     background-color: #E0EDF8;
     color: #356D9C;
 }
 
+/* Completed */
+
+.task-status--done,
 .task-status--completed {
     background-color: #E1F2E8;
     color: #347A50;
 }
 
 /* =========================
+   Task Detail Modal
+========================= */
+
+.task-detail-modal {
+    width: min(640px, calc(100% - 2rem));
+    max-width: 100%;
+    max-height: 85vh;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+
+.task-detail-modal::backdrop {
+    background-color: rgba(15, 30, 45, 0.6);
+    backdrop-filter: blur(3px);
+}
+
+/* =========================
+   Modal Scroll Area
+========================= */
+
+.task-detail-content {
+    max-height: 85vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-secondary) transparent;
+}
+
+/* =========================
+   Modal Scrollbar
+========================= */
+
+.task-detail-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-secondary) transparent;
+}
+
+/* Chrome, Edge and Safari */
+
+.task-detail-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.task-detail-content::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent;
+}
+
+.task-detail-content::-webkit-scrollbar-button:single-button {
+    display: none !important;
+}
+
+.task-detail-content::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: var(--text-secondary);
+}
+
+.task-detail-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* =========================
+   Modal Content
+========================= */
+
+.task-detail-content {
+    padding: 1.75rem;
+}
+
+/* =========================
+   Modal Header
+========================= */
+
+.task-detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.task-detail-header h2 {
+    margin-bottom: 0.75rem;
+    color: var(--primary-blue);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.task-modal-close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background-color: #FCE8E8;
+    color: #B83C3C;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.task-modal-close:hover {
+    background-color: #F5D1D1;
+}
+
+.task-modal-close:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+/* =========================
+   Modal Sections
+========================= */
+
+.task-detail-section {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.task-detail-section:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.task-detail-section h3,
+.task-detail-section > label {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.task-detail-section > p {
+    margin-bottom: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+
+
+/* =========================
+   Task Information
+========================= */
+
+.task-detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin: 0;
+}
+
+.task-detail-info > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.task-detail-info dt {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.task-detail-info dd {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* =========================
+   Task Comments
+========================= */
+
+.task-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.task-comment {
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background-color: var(--background);
+}
+
+.task-comment strong {
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+
+.task-comment p {
+    margin: 0.65rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* =========================
    Dark Theme - Status Labels
 ========================= */
 
+[data-theme="dark"] .task-status--todo,
 [data-theme="dark"] .task-status--to-do {
     background-color: #394A5A;
     color: #D5DEE7;
 }
 
+[data-theme="dark"] .task-status--in_progress,
 [data-theme="dark"] .task-status--in-progress {
     background-color: #29465D;
     color: #A9D1F1;
 }
 
+[data-theme="dark"] .task-status--done,
 [data-theme="dark"] .task-status--completed {
     background-color: #294B3A;
     color: #A9DFBA;
@@ -208,4 +462,110 @@
     background-color: var(--surface);
     color: var(--text-primary);
     border-color: var(--border-color);
+}
+
+/* =========================
+   Dark Theme - Task Modal
+========================= */
+
+[data-theme="dark"] .task-detail-header h2 {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .task-modal-close {
+    background-color: #503333;
+    color: #F3B5B5;
+}
+
+[data-theme="dark"] .task-modal-close:hover {
+    background-color: #684040;
+}
+
+/* =========================
+   Responsive Modal
+========================= */
+
+@media (max-width: 576px) {
+    .task-detail-content {
+        padding: 1.25rem;
+    }
+
+    .task-detail-header h2 {
+        font-size: 1.2rem;
+    }
+
+    .task-detail-info > div {
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .task-detail-info dd {
+        text-align: left;
+    }
+
+    .task-detail-section .form-select {
+        max-width: 100%;
+    }
+}
+
+/* =========================
+   Task Modal - Button Refinements
+========================= */
+
+/* Close Button */
+
+.task-modal-close {
+    background-color: #C94C4C;
+    color: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+.task-modal-close:hover {
+    background-color: #A93636;
+}
+
+.task-modal-close:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+/* Status Dropdown */
+
+.task-detail-section .form-select {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 46px;
+    padding: 0.7rem 2.75rem 0.7rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23176B78' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 16px 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.task-detail-section .form-select:focus {
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 0.2rem rgba(54, 166, 160, 0.2);
+}
+
+/* Dark Theme */
+
+[data-theme="dark"] .task-modal-close {
+    background-color: #C94C4C;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .task-modal-close:hover {
+    background-color: #A93636;
+}
+
+[data-theme="dark"] .task-detail-section .form-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2336A6A0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
 }

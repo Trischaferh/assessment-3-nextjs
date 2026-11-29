@@ -1,8 +1,10 @@
 
 import "../../components/tasks/Tasks.css";
-import TaskFilters from "../../components/tasks/TaskFilters";
-import TaskTabs from "../../components/tasks/TaskTabs";
 import TaskList from "../../components/tasks/TaskList";
+
+/* =========================
+   Tasks Page
+========================= */
 
 export default function TasksPage() {
     return (
@@ -30,22 +32,16 @@ export default function TasksPage() {
                         <p>View, organise and track all project tasks.</p>
                     </div>
 
-                    <button
+                    {/* <button
                         type="button"
                         className="new-task-button"
                     >
                         + New Task
-                    </button>
+                    </button> */}
                 </div>
             </section>
 
-            {/* Task Filters */}
-            <TaskFilters />
-
-            {/* Task Tabs */}
-            <TaskTabs />
-
-            {/* Task List */}
+            {/* Task List, Filters and Status Tabs */}
             <TaskList />
 
         </main>

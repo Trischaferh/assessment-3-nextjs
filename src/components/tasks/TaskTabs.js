@@ -1,25 +1,36 @@
+
+/* =========================
+   Task Tabs
+========================= */
+
 const tabs = [
     { id: "all", label: "All Tasks" },
-    { id: "to-do", label: "To Do" },
-    { id: "in-progress", label: "In Progress" },
-    { id: "completed", label: "Completed" }
+    { id: "todo", label: "To Do" },
+    { id: "in_progress", label: "In Progress" },
+    { id: "done", label: "Completed" }
 ];
 
-export default function TaskTabs() {
+export default function TaskTabs({
+    activeStatus,
+    setActiveStatus
+}) {
     return (
-        <div className="task-tabs mb-3" role="group" aria-label="Filter tasks by status">
-
-            {tabs.map((tab, index) => (
+        <div
+            className="app-tabs mb-3"
+            role="group"
+            aria-label="Filter tasks by status"
+        >
+            {tabs.map((tab) => (
                 <button
                     key={tab.id}
                     type="button"
-                    className={`task-tab ${index === 0 ? "active" : ""}`}
-                    aria-pressed={index === 0}
+                    className={`app-tab ${activeStatus === tab.id ? "active" : ""}`}
+                    aria-pressed={activeStatus === tab.id}
+                    onClick={() => setActiveStatus(tab.id)}
                 >
                     {tab.label}
                 </button>
             ))}
-
         </div>
     );
 }
