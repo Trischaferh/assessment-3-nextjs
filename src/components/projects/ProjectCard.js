@@ -1,10 +1,16 @@
 
+import Link from "next/link";
+
 const placeholderGradients = [
     "blue",
     "teal",
     "lavender",
     "grey"
 ];
+
+/* =========================
+   Project Card
+========================= */
 
 export default function ProjectCard({ project }) {
 
@@ -15,11 +21,15 @@ export default function ProjectCard({ project }) {
                 "blue";
 
     // Select a consistent placeholder gradient
-    const gradientIndex = (project.id - 1) % placeholderGradients.length;
+    const gradientIndex = String(project.id)
+        .split("")
+        .reduce((total, character) => total + character.charCodeAt(0), 0)
+        % placeholderGradients.length;
+
     const placeholderColour = placeholderGradients[gradientIndex];
 
     return (
-        <article className="app-card project-card">
+        <article className="app-card project-card position-relative">
 
             {/* Project Image */}
             <div className="project-card-image">
@@ -36,17 +46,22 @@ export default function ProjectCard({ project }) {
                 )}
 
                 {/* Card Actions */}
-                <div className="project-card-actions">
+                <div
+                    className="project-card-actions"
+                    style={{ zIndex: 2 }}
+                >
                     <button
                         type="button"
-                        aria-label={`Edit ${project.title}`}
+                        aria-label={`Edit ${project.name}`}
+                        title="Edit project"
                     >
                         <span aria-hidden="true">✎</span>
                     </button>
 
                     <button
                         type="button"
-                        aria-label={`Delete ${project.title}`}
+                        aria-label={`Delete ${project.name}`}
+                        title="Delete project"
                     >
                         <span aria-hidden="true">×</span>
                     </button>
@@ -57,9 +72,18 @@ export default function ProjectCard({ project }) {
             {/* Project Information */}
             <div className="project-card-content">
 
-                <h2>{project.title}</h2>
+                <h2>
+                    <Link
+                        href={`/projects/${project.id}`}
+                        className="stretched-link text-decoration-none"
+                    >
+                        {project.name}
+                    </Link>
+                </h2>
 
-                <p>{project.description}</p>
+                <p>
+                    {project.description || "No project description available."}
+                </p>
 
                 {/* Project Progress */}
                 <div className="project-progress">
@@ -72,7 +96,7 @@ export default function ProjectCard({ project }) {
                     <div
                         className="progress"
                         role="progressbar"
-                        aria-label={`${project.title} progress`}
+                        aria-label={`${project.name} progress`}
                         aria-valuenow={project.progress}
                         aria-valuemin="0"
                         aria-valuemax="100"
@@ -80,7 +104,7 @@ export default function ProjectCard({ project }) {
                         <div
                             className={`progress-bar progress-bar--${progressColour}`}
                             style={{ width: `${project.progress}%` }}
-                        ></div>
+                        />
                     </div>
 
                 </div>

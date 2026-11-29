@@ -177,7 +177,7 @@ export default function ProjectTabs({
 
             {/* Tab Navigation */}
             <div
-                className="project-tabs mb-4"
+                className="app-tabs mb-4"
                 role="tablist"
                 aria-label="Project sections"
             >
@@ -193,7 +193,7 @@ export default function ProjectTabs({
                             id={`tab-${tab.id}`}
                             type="button"
                             role="tab"
-                            className={`project-tab ${isActive ? "active" : ""}`}
+                            className={`app-tab ${isActive ? "active" : ""}`}
                             aria-selected={isActive}
                             aria-controls={`panel-${tab.id}`}
                             tabIndex={isActive ? 0 : -1}

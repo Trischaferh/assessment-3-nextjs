@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 /* =========================
    Task Group Configuration
 ========================= */
@@ -20,6 +22,10 @@ export default function ProjectTasks({
     today,
     formatDate
 }) {
+    // Filter and sorting state
+    const [selectedAssignee, setSelectedAssignee] = useState("all");
+    const [sortBy, setSortBy] = useState("task-name");
+
     // Check whether a task is overdue
     function isOverdue(task) {
         return (
@@ -37,21 +43,51 @@ export default function ProjectTasks({
         );
     }
 
-    // Apply the selected task filter
+    // Get unique assignees from the project tasks
+    const assignees = Array.from(
+        new Map(
+            tasks
+                .filter((task) => task.assigned_to?.id)
+                .map((task) => [
+                    task.assigned_to.id,
+                    task.assigned_to.name
+                ])
+        ),
+        ([id, name]) => ({ id, name })
+    ).sort((a, b) => a.name.localeCompare(b.name));
+
+    // Apply the selected filters
     const filteredTasks = tasks.filter((task) => {
-        if (activeTaskFilter === "all") {
-            return true;
+        // Status filter
+        if (activeTaskFilter === "overdue" && !isOverdue(task)) {
+            return false;
         }
 
-        if (activeTaskFilter === "overdue") {
-            return isOverdue(task);
+        if (
+            activeTaskFilter !== "all" &&
+            activeTaskFilter !== "overdue" &&
+            task.status !== activeTaskFilter
+        ) {
+            return false;
         }
 
-        return task.status === activeTaskFilter;
+        // Assignee filter
+        if (
+            selectedAssignee !== "all" &&
+            String(task.assigned_to?.id) !== selectedAssignee
+        ) {
+            return false;
+        }
+
+        return true;
     });
 
-    // Sort tasks by due date
+    // Sort the filtered tasks
     const sortedTasks = [...filteredTasks].sort((a, b) => {
+        if (sortBy === "task-name") {
+            return (a.name || "").localeCompare(b.name || "");
+        }
+
         if (!a.due_date && !b.due_date) return 0;
         if (!a.due_date) return 1;
         if (!b.due_date) return -1;
@@ -67,11 +103,18 @@ export default function ProjectTasks({
                 (task) => task.status === group.id
             )
         }))
-        .filter((group) =>
-            activeTaskFilter === "overdue"
-                ? group.tasks.length > 0
-                : true
-        );
+        .filter((group) => group.tasks.length > 0);
+
+    console.log(
+        "Selected assignee:",
+        selectedAssignee,
+        "Task assignees:",
+        tasks.map((task) => ({
+            name: task.assigned_to?.name,
+            id: task.assigned_to?.id,
+            idType: typeof task.assigned_to?.id
+        }))
+    );
 
     return (
         <section aria-labelledby="project-tasks-heading">
@@ -83,7 +126,7 @@ export default function ProjectTasks({
                         id="project-tasks-heading"
                         className="h5 mb-1"
                     >
-                        Project Tasks
+                        Project Tasksf
                     </h2>
 
                     <p className="small text-secondary mb-0">
@@ -103,13 +146,66 @@ export default function ProjectTasks({
                 )}
             </div>
 
+            {/* Assignee and Sorting Filters */}
+            <div className="row g-3 mb-4">
+
+                <div className="col-12 col-md-6">
+                    <label
+                        htmlFor="project-assignee-filter"
+                        className="form-label"
+                    >
+                        Assignee
+                    </label>
+
+                    <select
+                        id="project-assignee-filter"
+                        className="form-select"
+                        value={selectedAssignee}
+                        onChange={(event) =>
+                            setSelectedAssignee(event.target.value)
+                        }
+                    >
+                        <option value="all">Everyone</option>
+
+                        {assignees.map((assignee) => (
+                            <option
+                                key={assignee.id}
+                                value={assignee.id}
+                            >
+                                {assignee.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="col-12 col-md-6">
+                    <label
+                        htmlFor="project-task-sort"
+                        className="form-label"
+                    >
+                        Sort By
+                    </label>
+
+                    <select
+                        id="project-task-sort"
+                        className="form-select"
+                        value={sortBy}
+                        onChange={(event) => setSortBy(event.target.value)}
+                    >
+                        <option value="due-date">Due Date</option>
+                        <option value="task-name">Task Name</option>
+                    </select>
+                </div>
+
+            </div>
+
             {/* Empty State */}
             {sortedTasks.length === 0 && (
                 <div className="app-card p-3">
                     <p className="text-secondary mb-0">
                         {activeTaskFilter === "overdue"
-                            ? "There are no overdue tasks."
-                            : "There are no tasks in this category."}
+                            ? "There are no overdue tasks matching these filters."
+                            : "There are no tasks matching these filters."}
                     </p>
                 </div>
             )}
@@ -136,51 +232,48 @@ export default function ProjectTasks({
                                 </span>
                             </div>
 
-                            {group.tasks.length > 0 ? (
-                                <ul className="list-unstyled mb-0">
-                                    {group.tasks.map((task) => (
-                                        <li
-                                            key={task.id}
-                                            className={`py-3 ${group.tasks.length > 1 && task.id !== group.tasks[group.tasks.length - 1].id ? "border-bottom" : ""}`}
-                                        >
-                                            <div className="d-flex justify-content-between align-items-start gap-3">
-                                                <div style={{ minWidth: 0 }}>
-                                                    <p className="fw-semibold mb-1">
-                                                        {task.name}
-                                                    </p>
+                            <ul className="list-unstyled mb-0">
+                                {group.tasks.map((task, index) => (
+                                    <li
+                                        key={task.id}
+                                        className={`py-3 ${index < group.tasks.length - 1
+                                            ? "border-bottom"
+                                            : ""
+                                            }`}
+                                    >
+                                        <div className="d-flex justify-content-between align-items-start gap-3">
+                                            <div style={{ minWidth: 0 }}>
+                                                <p className="fw-semibold mb-1">
+                                                    {task.name}
+                                                </p>
 
-                                                    <p className="small text-secondary mb-1">
-                                                        Assigned to:{" "}
-                                                        {task.assigned_to?.name || "Unassigned"}
-                                                    </p>
+                                                <p className="small text-secondary mb-1">
+                                                    Assigned to:{" "}
+                                                    {task.assigned_to?.name || "Unassigned"}
+                                                </p>
 
-                                                    <p className="small text-secondary mb-0">
-                                                        Due:{" "}
-                                                        {task.due_date
-                                                            ? formatDate(task.due_date)
-                                                            : "No due date"}
-                                                    </p>
-                                                </div>
-
-                                                {/* Task Status Pill */}
-                                                {isOverdue(task) ? (
-                                                    <span className="badge text-bg-danger flex-shrink-0">
-                                                        Overdue
-                                                    </span>
-                                                ) : hasNoDueDate(task) ? (
-                                                    <span className="badge text-bg-secondary flex-shrink-0">
-                                                        No Due Date
-                                                    </span>
-                                                ) : null}
+                                                <p className="small text-secondary mb-0">
+                                                    Due:{" "}
+                                                    {task.due_date
+                                                        ? formatDate(task.due_date)
+                                                        : "No due date"}
+                                                </p>
                                             </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <p className="small text-secondary mb-0">
-                                    No tasks in this group.
-                                </p>
-                            )}
+
+                                            {/* Task Status Pill */}
+                                            {isOverdue(task) ? (
+                                                <span className="badge text-bg-danger flex-shrink-0">
+                                                    Overdue
+                                                </span>
+                                            ) : hasNoDueDate(task) ? (
+                                                <span className="badge text-bg-secondary flex-shrink-0">
+                                                    No Due Date
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
                         </section>
                     ))}
                 </div>
