@@ -126,7 +126,7 @@ export default function PeopleGridClient({ people }) {
                 <div className="row g-4">
                     {people.map((person, index) => (
                         <div
-                            className="col-6 col-sm-4 col-md-3 col-xl"
+                            className="col-6 col-sm-4"
                             key={person.id}
                         >
                             <PersonCard
