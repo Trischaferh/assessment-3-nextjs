@@ -20,3 +20,46 @@ export async function GET() {
         );
     }
 }
+
+/* =========================
+   Create Project
+========================= */
+
+export async function POST(request) {
+    try {
+        const body = await request.json();
+        const name = typeof body?.name === "string" ? body.name.trim() : "";
+        const description = typeof body?.description === "string"
+            ? body.description.trim()
+            : "";
+
+        if (!name) {
+            return NextResponse.json(
+                { message: "Project name is required." },
+                { status: 400 }
+            );
+        }
+
+        const response = await authenticatedRequest("/projects", {
+            method: "post",
+            data: {
+                name,
+                description
+            }
+        });
+
+        return NextResponse.json(response.data, {
+            status: response.status
+        });
+
+    } catch (error) {
+        console.error("Error creating project:", error);
+
+        return NextResponse.json(
+            {
+                message: error.response?.data?.message || "Unable to create project."
+            },
+            { status: error.response?.status || 500 }
+        );
+    }
+}

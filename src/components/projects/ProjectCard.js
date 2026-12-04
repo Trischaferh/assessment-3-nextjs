@@ -12,7 +12,7 @@ const placeholderGradients = [
    Project Card
 ========================= */
 
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, onEdit }) {
 
     // Determine progress bar colour
     const progressColour =
@@ -54,16 +54,13 @@ export default function ProjectCard({ project }) {
                         type="button"
                         aria-label={`Edit ${project.name}`}
                         title="Edit project"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            onEdit?.(project);
+                        }}
                     >
                         <span aria-hidden="true">✎</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-label={`Delete ${project.name}`}
-                        title="Delete project"
-                    >
-                        <span aria-hidden="true">×</span>
                     </button>
                 </div>
 

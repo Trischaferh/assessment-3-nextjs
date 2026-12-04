@@ -39,6 +39,47 @@
     outline-offset: 3px;
 }
 
+.new-project-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.project-dialog {
+    width: min(560px, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100% - 2rem);
+    overflow: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--surface);
+}
+
+.project-dialog::backdrop {
+    background-color: rgba(15, 30, 45, 0.58);
+}
+
+.project-dialog-form h2 {
+    margin: 0;
+    color: var(--primary-blue);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.project-dialog-close {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.project-dialog-close:focus-visible {
+    outline: 2px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
 /* =========================
    Project Cards
 ========================= */
@@ -132,16 +173,59 @@
 
 /* Edit - Blue */
 
-.project-card-actions button:first-child:hover,
-.project-card-actions button:first-child:focus-visible {
+.project-card-actions button:hover,
+.project-card-actions button:focus-visible {
     background-color: #3979B8;
 }
 
-/* Delete - Red */
+.project-card-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
 
-.project-card-actions button:last-child:hover,
-.project-card-actions button:last-child:focus-visible {
+.project-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.project-delete-button {
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 8px;
     background-color: #C94C4C;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.project-delete-button:hover {
+    background-color: #A93636;
+}
+
+.project-delete-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.project-delete-confirmation {
+    flex: 1;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--background);
+}
+
+.project-delete-confirmation p {
+    margin-bottom: 0.85rem;
+    color: var(--text-primary);
+}
+
+.project-card-actions button:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .project-card-actions button:focus-visible {

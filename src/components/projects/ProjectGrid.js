@@ -1,6 +1,6 @@
 
 import authenticatedRequest from "../../lib/authenticatedApi";
-import ProjectCard from "./ProjectCard";
+import ProjectGridClient from "./ProjectGridClient";
 
 /* =========================
    Project Grid
@@ -38,15 +38,5 @@ export default async function ProjectGrid() {
         };
     });
 
-    return (
-        <section className="projects-grid" aria-label="Projects">
-            <div className="row g-3">
-                {projectsWithProgress.map((project) => (
-                    <div className="col-12 col-md-6 col-lg-4" key={project.id}>
-                        <ProjectCard project={project} />
-                    </div>
-                ))}
-            </div>
-        </section>
-    );
+    return <ProjectGridClient initialProjects={projectsWithProgress} />;
 }

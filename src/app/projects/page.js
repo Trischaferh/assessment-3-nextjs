@@ -2,6 +2,7 @@
 import Link from "next/link";
 
 import ProjectGrid from "../../components/projects/ProjectGrid";
+import ProjectCreateForm from "../../components/projects/ProjectCreateForm";
 import "../../components/projects/Projects.css";
 
 export default function ProjectsPage() {
@@ -28,9 +29,7 @@ export default function ProjectsPage() {
                         <p>View and manage your projects in one place.</p>
                     </div>
 
-                    <button type="button" className="new-project-button">
-                        + New Project
-                    </button>
+                    <ProjectCreateForm />
                 </div>
 
             </section>
