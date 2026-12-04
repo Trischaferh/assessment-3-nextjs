@@ -38,7 +38,7 @@ export default function Header({ isAuthenticated }) {
         setMenuOpen(false);
     }, [pathname]);
 
-    return (
+    return isAuthenticated ? (
         <header className="site-header">
             <div className="container header-container">
 
@@ -104,22 +104,16 @@ export default function Header({ isAuthenticated }) {
                         </ul>
                     </nav>
 
-                    {isAuthenticated ? (
-                        <button
-                            type="button"
-                            className="signin-button"
-                            onClick={handleLogout}
-                        >
-                            Sign Out
-                        </button>
-                    ) : (
-                        <Link href="/login" className="signin-button">
-                            Sign In
-                        </Link>
-                    )}
+                    <button
+                        type="button"
+                        className="signin-button"
+                        onClick={handleLogout}
+                    >
+                        Sign Out
+                    </button>
 
                 </div>
             </div>
         </header>
-    );
+    ) : null;
 }
