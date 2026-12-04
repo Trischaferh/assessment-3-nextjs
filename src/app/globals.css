@@ -103,6 +103,22 @@ h2 {
     text-decoration: none;
 }
 
+/* =========================
+   Shared Breadcrumbs
+========================= */
+
+.breadcrumb-item a {
+    text-decoration: none;
+}
+
+.breadcrumb-item.active {
+    color: var(--text-primary);
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+    color: var(--text-secondary);
+}
+
 
 /* =========================
    Shared Components
@@ -208,6 +224,10 @@ h2 {
 .dashboard-panel {
     min-height: 220px;
     height: 100%;
+}
+
+.dashboard-progress-item {
+    min-height: 6.5rem;
 }
 
 .dashboard-panel h2 {
