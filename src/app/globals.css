@@ -323,7 +323,7 @@ h2 {
 
 .project-detail-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 2rem;
 }
@@ -334,7 +334,7 @@ h2 {
 }
 
 .project-detail-heading h1 {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.4rem;
 }
 
 .project-detail-heading p {
