@@ -53,7 +53,7 @@ export default function Header({ isAuthenticated }) {
                         <span className="brand-text">
                             <span className="brand-name">MyJamJar</span>
                             <span className="brand-credit">
-                                Created by [Your Name]
+                                Dashboard by Tristan Hogan
                             </span>
                         </span>
                     </Link>
