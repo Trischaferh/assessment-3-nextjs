@@ -66,14 +66,11 @@ export default async function UrgentTasks() {
                 className="app-card p-3 h-100"
                 aria-labelledby="urgent-tasks-heading"
             >
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                    <h2
-                        id="urgent-tasks-heading"
-                        className="h5 mb-0"
-                    >
-                        Urgent Tasks
-                    </h2>
-                </div>
+
+                <h2>
+                    Urgent Tasks
+                </h2>
+
 
                 {urgentTasks.length > 0 ? (
                     <ul className="list-unstyled mb-0">

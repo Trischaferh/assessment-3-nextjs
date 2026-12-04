@@ -53,9 +53,12 @@ export default async function ProjectProgress() {
                     No projects available.
                 </p>
             ) : (
-                <div className="d-flex flex-column gap-3">
+                <ul className="list-unstyled mb-0">
                     {displayedProjects.map((project) => (
-                        <div key={project.id}>
+                        <li
+                            key={project.id}
+                            className="dashboard-progress-item py-3 border-bottom"
+                        >
                             <div className="d-flex justify-content-between align-items-center gap-3 mb-2">
                                 <Link
                                     href={`/projects/${project.id}`}
@@ -89,9 +92,9 @@ export default async function ProjectProgress() {
                             <p className="small text-secondary mt-1 mb-0">
                                 {project.completedTasks} of {project.totalTasks} tasks completed
                             </p>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
         </div>
     );
