@@ -25,6 +25,7 @@ export default function ThemeToggle() {
 
     return (
         <div className="theme-toggle-container">
+            <span id="theme-toggle-label">Theme</span>
 
             <button
                 type="button"
