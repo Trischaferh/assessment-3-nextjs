@@ -44,6 +44,8 @@
 ========================= */
 
 .project-card {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     padding: 0;
     overflow: hidden;
@@ -152,21 +154,35 @@
 ========================= */
 
 .project-card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     padding: 1.1rem;
 }
 
 .project-card-content h2 {
+    display: -webkit-box;
+    min-height: 2.6em;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     margin: 0 0 0.5rem;
     color: var(--primary-blue);
     font-size: 1.1rem;
     font-weight: 600;
+    line-height: 1.3;
 }
 
 .project-card-content p {
-    min-height: 42px;
+    display: -webkit-box;
+    min-height: 3em;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     margin-bottom: 1rem;
     color: var(--text-secondary);
     font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 /* =========================
@@ -174,6 +190,7 @@
 ========================= */
 
 .project-progress {
+    margin-top: auto;
     color: var(--text-secondary);
     font-size: 0.8rem;
 }
