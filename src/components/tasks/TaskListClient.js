@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import TaskFilters from "./TaskFilters";
 import TaskTabs from "./TaskTabs";
 import TaskCreateForm from "./TaskCreateForm";
@@ -12,8 +13,28 @@ import TaskCreateForm from "./TaskCreateForm";
 
 const COMMENTS_PER_PAGE = 5;
 
+function getTasksFromResponse(result) {
+    const pending = [result];
+
+    while (pending.length > 0) {
+        const candidate = pending.shift();
+
+        if (Array.isArray(candidate)) {
+            return candidate;
+        }
+
+        if (candidate && typeof candidate === "object") {
+            pending.push(...Object.values(candidate));
+        }
+    }
+
+    return null;
+}
+
 export default function TaskListClient({ initialTasks = [], initialProjects = [] }) {
     const [tasks, setTasks] = useState(initialTasks);
+    const router = useRouter();
+    const [taskRefreshError, setTaskRefreshError] = useState("");
 
     // Task filter state
     const [selectedProject, setSelectedProject] = useState("all");
@@ -46,6 +67,10 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
     const selectedTask = tasks.find(
         (task) => task.id === selectedTaskId
     );
+
+    useEffect(() => {
+        setTasks(initialTasks);
+    }, [initialTasks]);
 
     // Build unique project options from task data
     const projects = initialProjects
@@ -218,11 +243,37 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
         deleteDialogRef.current?.showModal();
     }
 
-    function handleTaskCreated(createdTask) {
-        setTasks((currentTasks) => [
-            createdTask,
-            ...currentTasks.filter((task) => String(task.id) !== String(createdTask.id))
-        ]);
+    async function handleTaskCreated(createdTask) {
+        setTaskRefreshError("");
+        if (createdTask.id != null) {
+            setTasks((currentTasks) => [
+                createdTask,
+                ...currentTasks.filter((task) => String(task.id) !== String(createdTask.id))
+            ]);
+        } else {
+            try {
+                const response = await fetch("/api/tasks", { cache: "no-store" });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Unable to refresh the task list.");
+                }
+
+                const latestTasks = getTasksFromResponse(result);
+
+                if (!latestTasks) {
+                    throw new Error("The task list response was invalid.");
+                }
+
+                setTasks(latestTasks);
+            } catch (error) {
+                console.error("Unable to refresh tasks after creation:", error);
+                setTaskRefreshError(
+                    "The task was created, but the task list could not be refreshed."
+                );
+                router.refresh();
+            }
+        }
         setSelectedProject("all");
         setSelectedAssignee("all");
         setActiveStatus("all");
@@ -435,6 +486,12 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                     onTaskCreated={handleTaskCreated}
                 />
             </div>
+
+            {taskRefreshError && (
+                <p className="alert alert-warning" role="status">
+                    {taskRefreshError}
+                </p>
+            )}
 
             {/* Task Filters */}
             <TaskFilters

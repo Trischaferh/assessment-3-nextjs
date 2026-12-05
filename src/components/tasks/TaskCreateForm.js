@@ -3,13 +3,23 @@
 import { useRef, useState } from "react";
 
 function getTaskFromResponse(result) {
-    return (
-        result?.task ??
-        result?.data?.task ??
-        result?.data?.data ??
-        result?.data ??
-        result
-    );
+    const pending = [result];
+
+    while (pending.length > 0) {
+        const candidate = pending.shift();
+
+        if (!candidate || typeof candidate !== "object") {
+            continue;
+        }
+
+        if (!Array.isArray(candidate) && candidate.id != null) {
+            return candidate;
+        }
+
+        pending.push(...Object.values(candidate));
+    }
+
+    return {};
 }
 
 export default function TaskCreateForm({ projects, onTaskCreated }) {
@@ -21,13 +31,6 @@ export default function TaskCreateForm({ projects, onTaskCreated }) {
     const [dueDate, setDueDate] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [acceptedSignature, setAcceptedSignature] = useState("");
-    const currentSignature = JSON.stringify([
-        name.trim(),
-        description.trim(),
-        projectId,
-        dueDate
-    ]);
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -36,7 +39,6 @@ export default function TaskCreateForm({ projects, onTaskCreated }) {
 
         const submittedName = name.trim();
         const submittedDescription = description.trim();
-        let creationSucceeded = false;
 
         try {
             const response = await fetch("/api/tasks", {
@@ -58,85 +60,27 @@ export default function TaskCreateForm({ projects, onTaskCreated }) {
                 return;
             }
 
-            creationSucceeded = true;
-            setAcceptedSignature(JSON.stringify([
-                submittedName,
-                submittedDescription,
-                projectId,
-                dueDate
-            ]));
-
             const createdTask = getTaskFromResponse(result);
-            let savedTask = null;
-
-            if (createdTask?.id != null) {
-                const taskResponse = await fetch(
-                    `/api/tasks/${encodeURIComponent(createdTask.id)}`,
-                    { cache: "no-store" }
-                );
-
-                if (taskResponse.ok) {
-                    const taskResult = await taskResponse.json();
-                    const fetchedTask = getTaskFromResponse(taskResult);
-
-                    if (String(fetchedTask?.id) === String(createdTask.id)) {
-                        savedTask = fetchedTask;
-                    }
-                }
-            }
-
-            if (!savedTask) {
-                const tasksResponse = await fetch("/api/tasks", {
-                    cache: "no-store"
-                });
-                const tasksResult = await tasksResponse.json();
-                const latestTasks = tasksResult.data;
-
-                if (!tasksResponse.ok || !Array.isArray(latestTasks)) {
-                    throw new Error("Unable to refresh the task list.");
-                }
-
-                savedTask = latestTasks.find((task) => (
-                    (createdTask?.id != null &&
-                        String(task.id) === String(createdTask.id)) ||
-                    (
-                        task.name === submittedName &&
-                        String(task.project?.id ?? task.project_id) === String(projectId) &&
-                        String(task.due_date || "").slice(0, 10) === dueDate
-                    )
-                ));
-            }
-
-            if (!savedTask?.id) {
-                setError("The API accepted the request, but the saved task could not be retrieved.");
-                return;
-            }
-
             const selectedProject = projects.find(
                 (project) => String(project.id) === String(projectId)
             );
             onTaskCreated({
-                ...savedTask,
-                name: savedTask.name || submittedName,
-                description: savedTask.description || submittedDescription,
-                project: savedTask.project || selectedProject,
-                project_id: savedTask.project_id || projectId,
-                status: savedTask.status || "todo",
-                due_date: savedTask.due_date || dueDate || null
+                ...createdTask,
+                name: createdTask.name || submittedName,
+                description: createdTask.description || submittedDescription,
+                project: createdTask.project || selectedProject,
+                project_id: createdTask.project_id || projectId,
+                status: createdTask.status || "todo",
+                due_date: createdTask.due_date || dueDate || null
             });
             setName("");
             setDescription("");
             setProjectId("");
             setDueDate("");
-            setAcceptedSignature("");
             dialogRef.current?.close();
         } catch (requestError) {
-            console.error("Unable to create or refresh tasks:", requestError);
-            setError(
-                creationSucceeded
-                    ? "The task was created, but the task list could not be updated."
-                    : requestError.message || "Unable to connect. Please try again shortly."
-            );
+            console.error("Unable to create task:", requestError);
+            setError(requestError.message || "Unable to connect. Please try again shortly.");
         } finally {
             setIsSubmitting(false);
         }
@@ -265,13 +209,9 @@ export default function TaskCreateForm({ projects, onTaskCreated }) {
                     <button
                         type="submit"
                         className="new-task-button"
-                        disabled={isSubmitting || !projectId || acceptedSignature === currentSignature}
+                        disabled={isSubmitting || !projectId}
                     >
-                        {isSubmitting
-                            ? "Creating..."
-                            : acceptedSignature === currentSignature
-                                ? "Task already submitted"
-                                : "Create task"}
+                        {isSubmitting ? "Creating..." : "Create task"}
                     </button>
                 </form>
             </dialog>
