@@ -789,7 +789,7 @@ export default function TaskListClient({
                         </div>
 
                         {/* Task Status */}
-                        <div className="task-detail-section">
+                        <div className="task-detail-section task-status-section">
                             <label htmlFor="task-status-select">
                                 Status
                             </label>
@@ -829,7 +829,7 @@ export default function TaskListClient({
                         </div>
 
                         {isEditingTask ? (
-                            <div className="task-detail-section">
+                            <div className="task-detail-section task-edit-section">
                                 <h3>Edit task details</h3>
 
                                 <form onSubmit={handleUpdateTask}>
@@ -947,7 +947,7 @@ export default function TaskListClient({
                             </div>
                         ) : (
                             <>
-                                <div className="task-detail-section">
+                                <div className="task-detail-section task-description-section">
                                     <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
                                         <h3 className="mb-0">Description</h3>
                                         <button
@@ -964,7 +964,7 @@ export default function TaskListClient({
                                     </p>
                                 </div>
 
-                                <div className="task-detail-section">
+                                <div className="task-detail-section task-information-section">
                                     <h3>Task Information</h3>
 
                                     <dl className="task-detail-info">
@@ -991,7 +991,7 @@ export default function TaskListClient({
 
                         {/* Task Comments */}
                         <div
-                            className="task-detail-section"
+                            className="task-detail-section task-comments-section"
                             ref={commentsSectionRef}
                         >
                             <h3>Comments</h3>
@@ -1062,7 +1062,7 @@ export default function TaskListClient({
                         </div>
 
                         {/* Add Comment */}
-                        <div className="task-detail-section">
+                        <div className="task-detail-section task-add-comment-section">
                             <h3>Add a Comment</h3>
 
                             <form onSubmit={handleAddComment}>

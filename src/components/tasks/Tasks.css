@@ -708,6 +708,30 @@
     }
 }
 
+@media (min-width: 900px) {
+    .task-detail-modal:not(.task-delete-confirm-modal) {
+        width: min(1040px, calc(100% - 3rem));
+        max-height: 90vh;
+    }
+
+    .task-detail-modal:not(.task-delete-confirm-modal) .task-detail-content {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        column-gap: 2rem;
+        box-sizing: border-box;
+        max-height: 90vh;
+        padding: 2rem 2.25rem;
+    }
+
+    .task-detail-header,
+    .task-status-section,
+    .task-edit-section,
+    .task-add-comment-section {
+        grid-column: 1 / -1;
+    }
+}
+
 /* =========================
    Task Modal - Button Refinements
 ========================= */
