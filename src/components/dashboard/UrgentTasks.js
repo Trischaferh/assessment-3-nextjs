@@ -85,11 +85,11 @@ export default async function UrgentTasks() {
                                     <Link
                                         href={
                                             task.project?.id
-                                                ? `/projects/${task.project.id}`
+                                                ? `/projects/${encodeURIComponent(task.project.id)}?task=${encodeURIComponent(task.id)}`
                                                 : "/projects"
                                         }
                                         className="dashboard-link"
-                                        aria-label={`Open project ${task.project?.name || "details"} for task ${task.name}`}
+                                        aria-label={`Open task ${task.name} in project ${task.project?.name || "details"}`}
                                     >
                                         <div className="d-flex justify-content-between align-items-start gap-3">
                                             <h3 className="h6 mb-1">
