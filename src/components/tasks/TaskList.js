@@ -8,12 +8,15 @@ import TaskListClient from "./TaskListClient";
 
 export default async function TaskList() {
 
-    // Retrieve tasks from JamJar
-    const tasksResponse = await authenticatedRequest("/tasks");
+    const [tasksResponse, projectsResponse] = await Promise.all([
+        authenticatedRequest("/tasks"),
+        authenticatedRequest("/projects")
+    ]);
 
     const tasks = tasksResponse.data.data;
+    const projects = projectsResponse.data.data;
 
     return (
-        <TaskListClient initialTasks={tasks} />
+        <TaskListClient initialTasks={tasks} initialProjects={projects} />
     );
 }

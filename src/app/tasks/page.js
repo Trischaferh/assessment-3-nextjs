@@ -32,12 +32,6 @@ export default function TasksPage() {
                         <p>View, organise and track all project tasks.</p>
                     </div>
 
-                    {/* <button
-                        type="button"
-                        className="new-task-button"
-                    >
-                        + New Task
-                    </button> */}
                 </div>
             </section>
 

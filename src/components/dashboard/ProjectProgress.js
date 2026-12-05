@@ -20,11 +20,11 @@ export default async function ProjectProgress() {
     // Calculate progress for each project
     const projectProgress = projects.map((project) => {
         const projectTasks = tasks.filter(
-            (task) => task.project?.id === project.id
+            (task) => String(task.project?.id ?? task.project_id) === String(project.id)
         );
 
         const completedTasks = projectTasks.filter(
-            (task) => task.status === "done"
+            (task) => task.status === "done" || task.status === "completed"
         ).length;
 
         const totalTasks = projectTasks.length;

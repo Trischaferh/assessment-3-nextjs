@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import TaskFilters from "./TaskFilters";
 import TaskTabs from "./TaskTabs";
+import TaskCreateForm from "./TaskCreateForm";
 
 /* =========================
    Task List Client
@@ -11,7 +12,7 @@ import TaskTabs from "./TaskTabs";
 
 const COMMENTS_PER_PAGE = 5;
 
-export default function TaskListClient({ initialTasks = [] }) {
+export default function TaskListClient({ initialTasks = [], initialProjects = [] }) {
     const [tasks, setTasks] = useState(initialTasks);
 
     // Task filter state
@@ -33,8 +34,13 @@ export default function TaskListClient({ initialTasks = [] }) {
     const [commentSubmitting, setCommentSubmitting] = useState(false);
     const [commentError, setCommentError] = useState("");
     const [commentSuccess, setCommentSuccess] = useState("");
+    const [statusUpdating, setStatusUpdating] = useState(false);
+    const [statusError, setStatusError] = useState("");
+    const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     const dialogRef = useRef(null);
+    const deleteDialogRef = useRef(null);
     const commentsSectionRef = useRef(null);
 
     const selectedTask = tasks.find(
@@ -42,19 +48,9 @@ export default function TaskListClient({ initialTasks = [] }) {
     );
 
     // Build unique project options from task data
-    const projects = Array.from(
-        new Map(
-            tasks
-                .filter((task) => task.project?.id)
-                .map((task) => [
-                    task.project.id,
-                    {
-                        id: task.project.id,
-                        name: task.project.name
-                    }
-                ])
-        ).values()
-    ).sort((a, b) => a.name.localeCompare(b.name));
+    const projects = initialProjects
+        .map((project) => ({ id: project.id, name: project.name }))
+        .sort((a, b) => a.name.localeCompare(b.name));
 
     // Build unique assignee options from task data
     const assignees = Array.from(
@@ -73,6 +69,10 @@ export default function TaskListClient({ initialTasks = [] }) {
 
     // Apply all selected filters
     const filteredTasks = tasks.filter((task) => {
+        if (activeStatus === "overdue" && !isTaskOverdue(task)) {
+            return false;
+        }
+
         if (
             selectedProject !== "all" &&
             String(task.project?.id) !== selectedProject
@@ -89,6 +89,7 @@ export default function TaskListClient({ initialTasks = [] }) {
 
         if (
             activeStatus !== "all" &&
+            activeStatus !== "overdue" &&
             task.status !== activeStatus
         ) {
             return false;
@@ -140,6 +141,9 @@ export default function TaskListClient({ initialTasks = [] }) {
             setTaskComments([]);
             return;
         }
+
+        setStatusError("");
+        setDeleteError("");
 
         const controller = new AbortController();
 
@@ -204,8 +208,57 @@ export default function TaskListClient({ initialTasks = [] }) {
 
     // Close the task modal
     function closeModal() {
+        deleteDialogRef.current?.close();
         dialogRef.current?.close();
         setSelectedTaskId(null);
+    }
+
+    function openDeleteConfirmation() {
+        setDeleteError("");
+        deleteDialogRef.current?.showModal();
+    }
+
+    function handleTaskCreated(createdTask) {
+        setTasks((currentTasks) => [
+            createdTask,
+            ...currentTasks.filter((task) => String(task.id) !== String(createdTask.id))
+        ]);
+        setSelectedProject("all");
+        setSelectedAssignee("all");
+        setActiveStatus("all");
+    }
+
+    async function handleDeleteTask() {
+        if (!selectedTaskId) {
+            return;
+        }
+
+        const taskId = selectedTaskId;
+        setDeleteError("");
+        setDeleteSubmitting(true);
+
+        try {
+            const response = await fetch(
+                `/api/tasks/${encodeURIComponent(taskId)}`,
+                { method: "DELETE" }
+            );
+
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                setDeleteError(result.message || "Unable to delete task.");
+                return;
+            }
+
+            setTasks((currentTasks) => currentTasks.filter(
+                (task) => String(task.id) !== String(taskId)
+            ));
+            closeModal();
+        } catch (error) {
+            console.error("Unable to delete task:", error);
+            setDeleteError("Unable to connect. Please try deleting the task again.");
+        } finally {
+            setDeleteSubmitting(false);
+        }
     }
 
     // Add a comment to the selected task
@@ -282,17 +335,54 @@ export default function TaskListClient({ initialTasks = [] }) {
         }
     }
 
-    // Update task status locally
-    function handleStatusChange(event) {
+    async function handleStatusChange(event) {
         const newStatus = event.target.value;
 
-        setTasks((currentTasks) =>
-            currentTasks.map((task) =>
-                task.id === selectedTaskId
-                    ? { ...task, status: newStatus }
-                    : task
-            )
-        );
+        if (!selectedTaskId || !selectedTask) {
+            return;
+        }
+
+        setStatusError("");
+        setStatusUpdating(true);
+
+        try {
+            const response = await fetch(
+                `/api/tasks/${encodeURIComponent(selectedTaskId)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: selectedTask.name,
+                        description: selectedTask.description || "",
+                        project_id: selectedTask.project?.id ?? selectedTask.project_id ?? null,
+                        assigned_to_id: selectedTask.assigned_to?.id ?? selectedTask.assigned_to_id ?? null,
+                        due_date: selectedTask.due_date || null,
+                        status: newStatus
+                    })
+                }
+            );
+            const result = response.status === 204 ? {} : await response.json();
+
+            if (!response.ok) {
+                setStatusError(result.message || "Unable to update task status.");
+                return;
+            }
+
+            setTasks((currentTasks) =>
+                currentTasks.map((task) =>
+                    String(task.id) === String(selectedTaskId)
+                        ? { ...task, status: newStatus }
+                        : task
+                )
+            );
+        } catch (error) {
+            console.error("Unable to update task status:", error);
+            setStatusError("Unable to connect. Please try updating the task status again.");
+        } finally {
+            setStatusUpdating(false);
+        }
     }
 
     // Format task due dates
@@ -318,8 +408,34 @@ export default function TaskListClient({ initialTasks = [] }) {
         return statusLabels[status] || status;
     }
 
+    function isTaskOverdue(task) {
+        if (
+            !task.due_date ||
+            task.status === "done" ||
+            task.status === "completed"
+        ) {
+            return false;
+        }
+
+        const now = new Date();
+        const today = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0")
+        ].join("-");
+
+        return String(task.due_date).slice(0, 10) < today;
+    }
+
     return (
         <>
+            <div className="d-flex justify-content-end mb-3">
+                <TaskCreateForm
+                    projects={projects}
+                    onTaskCreated={handleTaskCreated}
+                />
+            </div>
+
             {/* Task Filters */}
             <TaskFilters
                 projects={projects}
@@ -343,7 +459,7 @@ export default function TaskListClient({ initialTasks = [] }) {
                 className="app-card task-list"
                 aria-label="Task list"
             >
-                <div className="table-responsive">
+                <div className="table-responsive task-table-desktop">
                     <table className="table align-middle mb-0">
                         <thead>
                             <tr>
@@ -402,6 +518,46 @@ export default function TaskListClient({ initialTasks = [] }) {
                         </tbody>
                     </table>
                 </div>
+
+                <div className="task-mobile-list" aria-label="Task list">
+                    {sortedTasks.length === 0 ? (
+                        <p className="task-mobile-empty">
+                            No tasks match these filters.
+                        </p>
+                    ) : (
+                        sortedTasks.map((task) => (
+                            <article className="task-mobile-card" key={task.id}>
+                                <div className="task-mobile-header">
+                                    <button
+                                        type="button"
+                                        className="task-name task-name-button"
+                                        onClick={() => setSelectedTaskId(task.id)}
+                                    >
+                                        {task.name}
+                                    </button>
+                                    <span className={`task-status task-status--${task.status}`}>
+                                        {formatStatus(task.status)}
+                                    </span>
+                                </div>
+
+                                <dl className="task-mobile-details">
+                                    <div>
+                                        <dt>Project</dt>
+                                        <dd>{task.project?.name || "Unassigned"}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Assignee</dt>
+                                        <dd>{task.assigned_to?.name || "Unassigned"}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Due date</dt>
+                                        <dd>{formatDate(task.due_date)}</dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        ))
+                    )}
+                </div>
             </section>
 
             {/* Task Detail Modal */}
@@ -437,6 +593,7 @@ export default function TaskListClient({ initialTasks = [] }) {
                                 className="task-modal-close"
                                 aria-label="Close task details"
                                 onClick={closeModal}
+                                disabled={deleteSubmitting}
                             >
                                 ×
                             </button>
@@ -448,16 +605,38 @@ export default function TaskListClient({ initialTasks = [] }) {
                                 Status
                             </label>
 
-                            <select
-                                id="task-status-select"
-                                className="form-select"
-                                value={selectedTask.status}
-                                onChange={handleStatusChange}
-                            >
-                                <option value="todo">To Do</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="done">Completed</option>
-                            </select>
+                            <div className="task-status-controls">
+                                <select
+                                    id="task-status-select"
+                                    className="form-select"
+                                    value={selectedTask.status}
+                                    onChange={handleStatusChange}
+                                    disabled={statusUpdating}
+                                >
+                                    <option value="todo">To Do</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="done">Completed</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-danger"
+                                    onClick={openDeleteConfirmation}
+                                    disabled={deleteSubmitting}
+                                >
+                                    Delete task
+                                </button>
+                            </div>
+
+                            {statusError && (
+                                <p className="text-danger mt-2 mb-0" role="alert">
+                                    {statusError}
+                                </p>
+                            )}
+                            {deleteError && (
+                                <p className="text-danger mt-2" role="alert">
+                                    {deleteError}
+                                </p>
+                            )}
                         </div>
 
                         {/* Task Description */}
@@ -608,6 +787,42 @@ export default function TaskListClient({ initialTasks = [] }) {
 
                     </div>
                 )}
+            </dialog>
+
+            <dialog
+                ref={deleteDialogRef}
+                className="task-detail-modal task-delete-confirm-modal"
+                aria-labelledby="task-delete-confirmation-title"
+            >
+                <div className="task-detail-content">
+                    <h2 id="task-delete-confirmation-title">Delete task?</h2>
+                    <p>
+                        Delete <strong>{selectedTask?.name}</strong>? This action cannot be undone.
+                    </p>
+                    {deleteError && (
+                        <p className="text-danger" role="alert">
+                            {deleteError}
+                        </p>
+                    )}
+                    <div className="d-flex justify-content-end gap-2">
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            onClick={() => deleteDialogRef.current?.close()}
+                            disabled={deleteSubmitting}
+                        >
+                            Keep task
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={handleDeleteTask}
+                            disabled={deleteSubmitting}
+                        >
+                            {deleteSubmitting ? "Deleting..." : "Delete task"}
+                        </button>
+                    </div>
+                </div>
             </dialog>
         </>
     );

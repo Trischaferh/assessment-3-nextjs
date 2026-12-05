@@ -78,7 +78,7 @@ export default function EditAttachmentModal({ attachment, onClose }) {
                         </p>
 
                         <div className="attachment-edit-notice" role="note">
-                            The API doesn't provide this file's current project or
+                            The API doesn&apos;t provide this file&apos;s current project or
                             task association. Select where it belongs again.
                         </div>
                     </section>

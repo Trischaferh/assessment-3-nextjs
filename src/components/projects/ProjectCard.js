@@ -1,4 +1,4 @@
-
+import Image from "next/image";
 import Link from "next/link";
 
 const placeholderGradients = [
@@ -35,9 +35,11 @@ export default function ProjectCard({ project, onEdit }) {
             <div className="project-card-image">
 
                 {project.image ? (
-                    <img
+                    <Image
                         src={project.image}
                         alt=""
+                        width={600}
+                        height={300}
                     />
                 ) : (
                     <div className={`project-image-placeholder placeholder--${placeholderColour}`}>

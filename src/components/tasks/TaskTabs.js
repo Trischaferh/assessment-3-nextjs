@@ -7,7 +7,8 @@ const tabs = [
     { id: "all", label: "All Tasks" },
     { id: "todo", label: "To Do" },
     { id: "in_progress", label: "In Progress" },
-    { id: "done", label: "Completed" }
+    { id: "done", label: "Completed" },
+    { id: "overdue", label: "Overdue" }
 ];
 
 export default function TaskTabs({

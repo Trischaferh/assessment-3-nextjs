@@ -1,4 +1,5 @@
 
+import Image from "next/image";
 const placeholderGradients = ["blue", "teal", "lavender", "grey"];
 
 /* =========================
@@ -24,9 +25,11 @@ export default function PersonCard({ person, index, onClick }) {
                 {/* Profile Image */}
                 <div className="person-card-image">
                     {person.image ? (
-                        <img
+                        <Image
                             src={person.image}
                             alt={`Portrait of ${fullName}`}
+                            width={300}
+                            height={300}
                         />
                     ) : (
                         <div
