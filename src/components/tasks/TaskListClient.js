@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import TaskFilters from "./TaskFilters";
 import TaskTabs from "./TaskTabs";
 import TaskCreateForm from "./TaskCreateForm";
+import TaskChecklist from "./TaskChecklist";
 
 /* =========================
    Task List Client
@@ -725,6 +726,8 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                                 </div>
                             </dl>
                         </div>
+
+                        <TaskChecklist taskId={selectedTaskId} />
 
                         {/* Task Comments */}
                         <div
