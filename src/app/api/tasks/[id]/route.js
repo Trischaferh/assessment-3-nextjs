@@ -49,7 +49,7 @@ export async function PUT(request, { params }) {
             name,
             description: typeof body.description === "string" ? body.description : "",
             project_id: body.project_id,
-            assigned_to_id: body.assigned_to_id,
+            assigned_to: body.assigned_to_id,
             due_date: body.due_date,
             status: body.status
         };
@@ -66,15 +66,15 @@ export async function PUT(request, { params }) {
             return new NextResponse(null, { status: 204 });
         }
 
-        return NextResponse.json(response.data ?? { message: "Task status updated." }, {
+        return NextResponse.json(response.data ?? { message: "Task updated." }, {
             status: response.status
         });
     } catch (error) {
-        console.error("Error updating task status:", error);
+        console.error("Error updating task:", error);
 
         return NextResponse.json(
             {
-                message: error.response?.data?.message || "Unable to update task status."
+                message: error.response?.data?.message || "Unable to update task."
             },
             { status: error.response?.status || 500 }
         );

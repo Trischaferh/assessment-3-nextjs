@@ -32,7 +32,11 @@ function getTasksFromResponse(result) {
     return null;
 }
 
-export default function TaskListClient({ initialTasks = [], initialProjects = [] }) {
+export default function TaskListClient({
+    initialTasks = [],
+    initialProjects = [],
+    initialUsers = []
+}) {
     const [tasks, setTasks] = useState(initialTasks);
     const router = useRouter();
     const [taskRefreshError, setTaskRefreshError] = useState("");
@@ -45,6 +49,14 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
 
     // Task modal state
     const [selectedTaskId, setSelectedTaskId] = useState(null);
+    const [isEditingTask, setIsEditingTask] = useState(false);
+    const [editTaskName, setEditTaskName] = useState("");
+    const [editTaskDescription, setEditTaskDescription] = useState("");
+    const [editTaskProjectId, setEditTaskProjectId] = useState("");
+    const [editTaskAssigneeId, setEditTaskAssigneeId] = useState("");
+    const [editTaskDueDate, setEditTaskDueDate] = useState("");
+    const [taskEditSubmitting, setTaskEditSubmitting] = useState(false);
+    const [taskEditError, setTaskEditError] = useState("");
 
     // Comment state
     const [taskComments, setTaskComments] = useState([]);
@@ -90,6 +102,28 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                         name: task.assigned_to.name
                     }
                 ])
+        ).values()
+    ).sort((a, b) => a.name.localeCompare(b.name));
+
+    const availableAssignees = Array.from(
+        new Map(
+            [
+                ...initialUsers
+                    .filter((user) => user.id != null)
+                    .map((user) => [
+                        String(user.id),
+                        { id: user.id, name: user.name }
+                    ]),
+                ...tasks
+                    .filter((task) => task.assigned_to?.id)
+                    .map((task) => [
+                        String(task.assigned_to.id),
+                        {
+                            id: task.assigned_to.id,
+                            name: task.assigned_to.name
+                        }
+                    ])
+            ]
         ).values()
     ).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -237,11 +271,104 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
         deleteDialogRef.current?.close();
         dialogRef.current?.close();
         setSelectedTaskId(null);
+        setIsEditingTask(false);
+        setTaskEditError("");
     }
 
     function openDeleteConfirmation() {
         setDeleteError("");
         deleteDialogRef.current?.showModal();
+    }
+
+    function startTaskEdit() {
+        if (!selectedTask) {
+            return;
+        }
+
+        setEditTaskName(selectedTask.name || "");
+        setEditTaskDescription(selectedTask.description || "");
+        setEditTaskProjectId(String(
+            selectedTask.project?.id ?? selectedTask.project_id ?? ""
+        ));
+        setEditTaskAssigneeId(String(
+            selectedTask.assigned_to?.id ?? selectedTask.assigned_to_id ?? ""
+        ));
+        setEditTaskDueDate(selectedTask.due_date?.slice(0, 10) || "");
+        setTaskEditError("");
+        setIsEditingTask(true);
+    }
+
+    async function handleUpdateTask(event) {
+        event.preventDefault();
+
+        if (!selectedTaskId || !selectedTask) {
+            return;
+        }
+
+        const name = editTaskName.trim();
+        if (!name || !editTaskProjectId) {
+            setTaskEditError("Task name and project are required.");
+            return;
+        }
+
+        setTaskEditError("");
+        setTaskEditSubmitting(true);
+
+        try {
+            const response = await fetch(
+                `/api/tasks/${encodeURIComponent(selectedTaskId)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name,
+                        description: editTaskDescription.trim(),
+                        project_id: editTaskProjectId,
+                        assigned_to_id: editTaskAssigneeId || null,
+                        due_date: editTaskDueDate || null,
+                        status: selectedTask.status
+                    })
+                }
+            );
+            const result = response.status === 204 ? {} : await response.json();
+
+            if (!response.ok) {
+                setTaskEditError(result.message || "Unable to update task details.");
+                return;
+            }
+
+            const updatedProject = projects.find(
+                (project) => String(project.id) === String(editTaskProjectId)
+            );
+            const updatedAssignee = availableAssignees.find(
+                (assignee) => String(assignee.id) === String(editTaskAssigneeId)
+            );
+
+            setTasks((currentTasks) => currentTasks.map((task) => (
+                String(task.id) === String(selectedTaskId)
+                    ? {
+                        ...task,
+                        name,
+                        description: editTaskDescription.trim(),
+                        project: updatedProject || null,
+                        project_id: editTaskProjectId,
+                        assigned_to: updatedAssignee || null,
+                        assigned_to_id: editTaskAssigneeId || null,
+                        due_date: editTaskDueDate || null
+                    }
+                    : task
+            )));
+            setIsEditingTask(false);
+        } catch (error) {
+            console.error("Unable to update task details:", error);
+            setTaskEditError(
+                "Unable to connect. Please try updating the task details again."
+            );
+        } finally {
+            setTaskEditSubmitting(false);
+        }
     }
 
     async function handleTaskCreated(createdTask) {
@@ -624,7 +751,11 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                 ref={dialogRef}
                 className="task-detail-modal"
                 aria-labelledby="task-modal-title"
-                onClose={() => setSelectedTaskId(null)}
+                onClose={() => {
+                    setSelectedTaskId(null);
+                    setIsEditingTask(false);
+                    setTaskEditError("");
+                }}
                 onClick={(event) => {
                     if (event.target === event.currentTarget) {
                         closeModal();
@@ -651,7 +782,7 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                                 className="task-modal-close"
                                 aria-label="Close task details"
                                 onClick={closeModal}
-                                disabled={deleteSubmitting}
+                                disabled={deleteSubmitting || taskEditSubmitting}
                             >
                                 ×
                             </button>
@@ -669,7 +800,7 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                                     className="form-select"
                                     value={selectedTask.status}
                                     onChange={handleStatusChange}
-                                    disabled={statusUpdating}
+                                    disabled={statusUpdating || isEditingTask || taskEditSubmitting}
                                 >
                                     <option value="todo">To Do</option>
                                     <option value="in_progress">In Progress</option>
@@ -679,7 +810,7 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                                     type="button"
                                     className="btn btn-outline-danger"
                                     onClick={openDeleteConfirmation}
-                                    disabled={deleteSubmitting}
+                                    disabled={deleteSubmitting || isEditingTask || taskEditSubmitting}
                                 >
                                     Delete task
                                 </button>
@@ -697,35 +828,164 @@ export default function TaskListClient({ initialTasks = [], initialProjects = []
                             )}
                         </div>
 
-                        {/* Task Description */}
-                        <div className="task-detail-section">
-                            <h3>Description</h3>
-                            <p>
-                                {selectedTask.description || "No description available."}
-                            </p>
-                        </div>
+                        {isEditingTask ? (
+                            <div className="task-detail-section">
+                                <h3>Edit task details</h3>
 
-                        {/* Task Information */}
-                        <div className="task-detail-section">
-                            <h3>Task Information</h3>
+                                <form onSubmit={handleUpdateTask}>
+                                    {taskEditError && (
+                                        <p className="text-danger" role="alert">
+                                            {taskEditError}
+                                        </p>
+                                    )}
 
-                            <dl className="task-detail-info">
-                                <div>
-                                    <dt>Project</dt>
-                                    <dd>{selectedTask.project?.name || "Unassigned"}</dd>
+                                    <div className="mb-3">
+                                        <label htmlFor="edit-task-name" className="form-label">
+                                            Task name
+                                        </label>
+                                        <input
+                                            id="edit-task-name"
+                                            className="form-control"
+                                            value={editTaskName}
+                                            onChange={(event) => setEditTaskName(event.target.value)}
+                                            maxLength={255}
+                                            required
+                                            disabled={taskEditSubmitting}
+                                        />
+                                    </div>
+
+                                    <div className="mb-3">
+                                        <label htmlFor="edit-task-project" className="form-label">
+                                            Project
+                                        </label>
+                                        <select
+                                            id="edit-task-project"
+                                            className="form-select"
+                                            value={editTaskProjectId}
+                                            onChange={(event) => setEditTaskProjectId(event.target.value)}
+                                            required
+                                            disabled={taskEditSubmitting}
+                                        >
+                                            <option value="">Select a project</option>
+                                            {projects.map((project) => (
+                                                <option key={project.id} value={project.id}>
+                                                    {project.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="mb-3">
+                                        <label htmlFor="edit-task-description" className="form-label">
+                                            Description
+                                        </label>
+                                        <textarea
+                                            id="edit-task-description"
+                                            className="form-control"
+                                            value={editTaskDescription}
+                                            onChange={(event) => setEditTaskDescription(event.target.value)}
+                                            rows={3}
+                                            disabled={taskEditSubmitting}
+                                        />
+                                    </div>
+
+                                    <div className="mb-3">
+                                        <label htmlFor="edit-task-assignee" className="form-label">
+                                            Assignee
+                                        </label>
+                                        <select
+                                            id="edit-task-assignee"
+                                            className="form-select"
+                                            value={editTaskAssigneeId}
+                                            onChange={(event) => setEditTaskAssigneeId(event.target.value)}
+                                            disabled={taskEditSubmitting}
+                                        >
+                                            <option value="">Unassigned</option>
+                                            {availableAssignees.map((assignee) => (
+                                                <option key={assignee.id} value={assignee.id}>
+                                                    {assignee.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="mb-3">
+                                        <label htmlFor="edit-task-due-date" className="form-label">
+                                            Due date
+                                        </label>
+                                        <input
+                                            id="edit-task-due-date"
+                                            className="form-control"
+                                            type="date"
+                                            value={editTaskDueDate}
+                                            onChange={(event) => setEditTaskDueDate(event.target.value)}
+                                            disabled={taskEditSubmitting}
+                                        />
+                                    </div>
+
+                                    <div className="d-flex justify-content-end gap-2">
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary"
+                                            onClick={() => {
+                                                setIsEditingTask(false);
+                                                setTaskEditError("");
+                                            }}
+                                            disabled={taskEditSubmitting}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="btn btn-primary"
+                                            disabled={taskEditSubmitting || !editTaskName.trim() || !editTaskProjectId}
+                                        >
+                                            {taskEditSubmitting ? "Saving..." : "Save changes"}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="task-detail-section">
+                                    <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                                        <h3 className="mb-0">Description</h3>
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary btn-sm"
+                                            onClick={startTaskEdit}
+                                            disabled={statusUpdating || taskEditSubmitting}
+                                        >
+                                            Edit task details
+                                        </button>
+                                    </div>
+                                    <p>
+                                        {selectedTask.description || "No description available."}
+                                    </p>
                                 </div>
 
-                                <div>
-                                    <dt>Assignee</dt>
-                                    <dd>{selectedTask.assigned_to?.name || "Unassigned"}</dd>
-                                </div>
+                                <div className="task-detail-section">
+                                    <h3>Task Information</h3>
 
-                                <div>
-                                    <dt>Due Date</dt>
-                                    <dd>{formatDate(selectedTask.due_date)}</dd>
+                                    <dl className="task-detail-info">
+                                        <div>
+                                            <dt>Project</dt>
+                                            <dd>{selectedTask.project?.name || "Unassigned"}</dd>
+                                        </div>
+
+                                        <div>
+                                            <dt>Assignee</dt>
+                                            <dd>{selectedTask.assigned_to?.name || "Unassigned"}</dd>
+                                        </div>
+
+                                        <div>
+                                            <dt>Due Date</dt>
+                                            <dd>{formatDate(selectedTask.due_date)}</dd>
+                                        </div>
+                                    </dl>
                                 </div>
-                            </dl>
-                        </div>
+                            </>
+                        )}
 
                         <TaskChecklist taskId={selectedTaskId} />
 
