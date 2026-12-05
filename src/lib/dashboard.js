@@ -36,20 +36,10 @@ export async function getDashboardStats() {
         return dueDate < today;
     }).length;
 
-    // Calculate milestones due within the next seven days
-    const sevenDaysFromNow = new Date(today);
-    sevenDaysFromNow.setDate(today.getDate() + 7);
-
-    const milestonesDue = milestones.filter((milestone) => {
-        if (!milestone.due_date || milestone.completed_at) {
-            return false;
-        }
-
-        const dueDate = new Date(milestone.due_date);
-        dueDate.setHours(0, 0, 0, 0);
-
-        return dueDate <= sevenDaysFromNow;
-    }).length;
+    // Count all incomplete milestones that have a due date
+    const milestonesDue = milestones.filter(
+        (milestone) => milestone.due_date && !milestone.completed_at
+    ).length;
 
     // Return the calculated dashboard statistics
     return {
