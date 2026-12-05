@@ -5,13 +5,15 @@ import { notFound } from "next/navigation";
 import authenticatedRequest from "../../../lib/authenticatedApi";
 import ProjectTabs from "../../../components/projects/ProjectTabs";
 import ProjectImageButton from "../../../components/projects/ProjectImageButton";
+import "../../../components/projects/Projects.css";
 
 /* =========================
    Project Detail Page
 ========================= */
 
-export default async function ProjectDetailPage({ params }) {
+export default async function ProjectDetailPage({ params, searchParams }) {
     const projectId = params.id;
+    const targetTaskId = searchParams?.task || null;
 
     // Retrieve project-related data from JamJar
     const [
@@ -32,13 +34,24 @@ export default async function ProjectDetailPage({ params }) {
     const allComments = commentsResponse.data.data;
 
     // Find the selected project
-    const project = projects.find(
+    const listedProject = projects.find(
         (item) => item.id === projectId
     );
 
-    if (!project) {
+    if (!listedProject) {
         notFound();
     }
+
+    const projectDetailsResponse = await authenticatedRequest(
+        `/projects/${encodeURIComponent(projectId)}`
+    );
+    const projectDetails =
+        projectDetailsResponse.data?.data ?? projectDetailsResponse.data ?? {};
+    const project = {
+        ...listedProject,
+        ...projectDetails,
+        workspace: projectDetails.workspace || listedProject.workspace
+    };
 
     // Keep only tasks belonging to this project
     const tasks = allTasks.filter(
@@ -104,6 +117,7 @@ export default async function ProjectDetailPage({ params }) {
                 tasks={tasks}
                 milestones={milestones}
                 comments={comments}
+                targetTaskId={targetTaskId}
             />
 
         </main>

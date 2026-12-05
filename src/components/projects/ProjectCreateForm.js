@@ -2,6 +2,73 @@
 
 import { useRef, useState } from "react";
 
+const PROJECT_REFRESH_ATTEMPTS = 6;
+const PROJECT_REFRESH_DELAY_MS = 500;
+
+function getProjectsFromResponse(result) {
+    const projects = result?.data?.data ?? result?.data ?? result;
+    return Array.isArray(projects) ? projects : null;
+}
+
+function getProjectIdFromResponse(result) {
+    const project =
+        result?.project ??
+        result?.data?.project ??
+        result?.data?.data ??
+        result?.data ??
+        result;
+
+    return project?.id == null ? null : String(project.id);
+}
+
+async function fetchProjects() {
+    const response = await fetch("/api/projects", { cache: "no-store" });
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Unable to retrieve the latest projects.");
+    }
+
+    const projects = getProjectsFromResponse(result);
+    if (!projects) {
+        throw new Error("The project list response was invalid.");
+    }
+
+    return projects;
+}
+
+async function findCreatedProject(pendingProject) {
+    let latestProjects = [];
+
+    for (let attempt = 0; attempt < PROJECT_REFRESH_ATTEMPTS; attempt += 1) {
+        latestProjects = await fetchProjects();
+
+        const createdProject = latestProjects.find((project) => {
+            if (pendingProject.projectId) {
+                return String(project.id) === pendingProject.projectId;
+            }
+
+            return (
+                !pendingProject.existingProjectIds.includes(String(project.id)) &&
+                project.name === pendingProject.name &&
+                (project.description || "") === pendingProject.description
+            );
+        });
+
+        if (createdProject) {
+            return { projects: latestProjects, createdProject };
+        }
+
+        if (attempt < PROJECT_REFRESH_ATTEMPTS - 1) {
+            await new Promise((resolve) =>
+                setTimeout(resolve, PROJECT_REFRESH_DELAY_MS)
+            );
+        }
+    }
+
+    return { projects: latestProjects, createdProject: null };
+}
+
 export default function ProjectCreateForm() {
     const dialogRef = useRef(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -9,73 +76,79 @@ export default function ProjectCreateForm() {
     const [description, setDescription] = useState("");
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [pendingProject, setPendingProject] = useState(null);
 
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
         setIsSubmitting(true);
-        const submittedName = name.trim();
-        const submittedDescription = description.trim();
+        let projectToConfirm = pendingProject;
 
         try {
-            const response = await fetch("/api/projects", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: submittedName,
-                    description: submittedDescription
-                })
-            });
-            const result = await response.json();
+            if (!projectToConfirm) {
+                const existingProjects = await fetchProjects();
+                projectToConfirm = {
+                    name: name.trim(),
+                    description: description.trim(),
+                    existingProjectIds: existingProjects.map(
+                        (project) => String(project.id)
+                    ),
+                    projectId: null,
+                    accepted: false
+                };
+                setPendingProject(projectToConfirm);
 
-            if (!response.ok) {
-                setError(result.message || "Unable to create project.");
-                return;
-            }
-
-            try {
-                const projectsResponse = await fetch("/api/projects", {
-                    cache: "no-store"
+                const response = await fetch("/api/projects", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: projectToConfirm.name,
+                        description: projectToConfirm.description
+                    })
                 });
-                const projectsResult = await projectsResponse.json();
-                const latestProjects = projectsResult.data;
+                const result = response.status === 204 ? {} : await response.json();
 
-                if (!projectsResponse.ok || !Array.isArray(latestProjects)) {
-                    throw new Error("Unable to retrieve the latest projects.");
-                }
-
-                const createdProject =
-                    result.project ??
-                    result.data?.project ??
-                    result.data?.data ??
-                    result.data ??
-                    result;
-                const projectIsListed = latestProjects.some((project) => (
-                    createdProject?.id != null
-                        ? String(project.id) === String(createdProject.id)
-                        : project.name === submittedName &&
-                            (project.description || "") === submittedDescription
-                ));
-
-                if (!projectIsListed) {
-                    setError("The API accepted the request, but the project was not found in its project list.");
+                if (!response.ok) {
+                    setPendingProject(null);
+                    setError(result.message || "Unable to create project.");
                     return;
                 }
 
-                window.dispatchEvent(new CustomEvent("projects-refreshed", {
-                    detail: latestProjects
-                }));
-                setName("");
-                setDescription("");
-                dialogRef.current?.close();
-            } catch (refreshError) {
-                console.error("Unable to refresh the project list after creation:", refreshError);
-                setError("The project was accepted, but could not be confirmed in the project list.");
+                projectToConfirm = {
+                    ...projectToConfirm,
+                    projectId: getProjectIdFromResponse(result),
+                    accepted: true
+                };
+                setPendingProject(projectToConfirm);
             }
-        } catch {
-            setError("Unable to connect. Please try again shortly.");
+
+            const { projects, createdProject } = await findCreatedProject(projectToConfirm);
+
+            if (!createdProject) {
+                setError(projectToConfirm.accepted
+                    ? "The API accepted the request, but the project has not appeared yet. Check status again; this will not submit another project."
+                    : "Could not confirm whether the request was accepted. Check status again before submitting another project."
+                );
+                return;
+            }
+
+            window.dispatchEvent(new CustomEvent("projects-refreshed", {
+                detail: projects
+            }));
+            setPendingProject(null);
+            setName("");
+            setDescription("");
+            dialogRef.current?.close();
+        } catch (requestError) {
+            console.error("Unable to create or confirm project:", requestError);
+            setError(projectToConfirm?.accepted
+                ? "The project was accepted, but could not be confirmed in the project list. Check status again."
+                : projectToConfirm
+                    ? "Could not confirm whether the request was accepted. Check status before trying again."
+                    : requestError.message || "Unable to connect. Please try again shortly."
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -89,7 +162,9 @@ export default function ProjectCreateForm() {
                 aria-expanded={isOpen}
                 aria-haspopup="dialog"
                 onClick={() => {
-                    setError("");
+                    if (!pendingProject) {
+                        setError("");
+                    }
                     dialogRef.current?.showModal();
                     setIsOpen(true);
                 }}
@@ -137,6 +212,7 @@ export default function ProjectCreateForm() {
                             onChange={(event) => setName(event.target.value)}
                             maxLength={255}
                             required
+                            disabled={isSubmitting || Boolean(pendingProject)}
                         />
                     </div>
 
@@ -150,6 +226,7 @@ export default function ProjectCreateForm() {
                             value={description}
                             onChange={(event) => setDescription(event.target.value)}
                             rows={3}
+                            disabled={isSubmitting || Boolean(pendingProject)}
                         />
                     </div>
 
@@ -158,7 +235,9 @@ export default function ProjectCreateForm() {
                         className="new-project-button"
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? "Creating..." : "Create project"}
+                        {isSubmitting
+                            ? (pendingProject ? "Checking..." : "Creating...")
+                            : (pendingProject ? "Check project status" : "Create project")}
                     </button>
                 </form>
             </dialog>

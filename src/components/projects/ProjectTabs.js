@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import ProjectOverview from "./ProjectOverview";
 import ProjectTasks from "./ProjectTasks";
@@ -57,14 +57,20 @@ export default function ProjectTabs({
     project,
     tasks = [],
     milestones = [],
-    comments = []
+    comments = [],
+    targetTaskId = null
 }) {
-    const [activeTab, setActiveTab] = useState("overview");
+    const [activeTab, setActiveTab] = useState(targetTaskId ? "tasks" : "overview");
     const [activeTaskFilter, setActiveTaskFilter] = useState("all");
+    const [currentMilestones, setCurrentMilestones] = useState(milestones);
 
     const tabRefs = useRef([]);
 
     const today = getPerthDate();
+
+    useEffect(() => {
+        setActiveTab(targetTaskId ? "tasks" : "overview");
+    }, [targetTaskId]);
 
     // Calculate task totals
     const taskCounts = {
@@ -115,7 +121,7 @@ export default function ProjectTabs({
     ];
 
     // Find the next incomplete milestones
-    const upcomingMilestones = milestones
+    const upcomingMilestones = currentMilestones
         .filter(
             (milestone) =>
                 !milestone.completed_at &&
@@ -236,13 +242,17 @@ export default function ProjectTabs({
                         setActiveTaskFilter={setActiveTaskFilter}
                         today={today}
                         formatDate={formatDate}
+                        targetTaskId={targetTaskId}
                     />
                 )}
 
                 {/* Milestones */}
                 {activeTab === "milestones" && (
                     <ProjectMilestones
-                        milestones={milestones}
+                        milestones={currentMilestones}
+                        setMilestones={setCurrentMilestones}
+                        projectId={project.id}
+                        workspaceId={project.workspace?.id}
                         formatDate={formatDate}
                     />
                 )}

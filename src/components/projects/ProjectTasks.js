@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /* =========================
    Task Group Configuration
@@ -20,11 +20,22 @@ export default function ProjectTasks({
     activeTaskFilter,
     setActiveTaskFilter,
     today,
-    formatDate
+    formatDate,
+    targetTaskId = null
 }) {
     // Filter and sorting state
     const [selectedAssignee, setSelectedAssignee] = useState("all");
     const [sortBy, setSortBy] = useState("task-name");
+
+    useEffect(() => {
+        if (!targetTaskId) {
+            return;
+        }
+
+        document
+            .getElementById(`project-task-${targetTaskId}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, [targetTaskId]);
 
     // Check whether a task is overdue
     function isOverdue(task) {
@@ -236,9 +247,13 @@ export default function ProjectTasks({
                                 {group.tasks.map((task, index) => (
                                     <li
                                         key={task.id}
-                                        className={`py-3 ${index < group.tasks.length - 1
-                                            ? "border-bottom"
+                                        id={`project-task-${task.id}`}
+                                        className={`project-task-row py-3 ${String(task.id) === String(targetTaskId)
+                                            ? "project-task-row--target"
                                             : ""
+                                            } ${index < group.tasks.length - 1
+                                                ? "border-bottom"
+                                                : ""
                                             }`}
                                     >
                                         <div className="d-flex justify-content-between align-items-start gap-3">

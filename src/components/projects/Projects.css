@@ -80,6 +80,44 @@
     outline-offset: 3px;
 }
 
+.milestone-create-dialog {
+    max-height: calc(100% - 2rem);
+}
+
+.milestone-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.milestone-delete-confirmation {
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background-color: var(--background);
+}
+
+.milestone-delete-confirmation p {
+    margin-bottom: 0.75rem;
+}
+
+.project-task-row--target {
+    scroll-margin-top: 1rem;
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--primary-teal);
+    border-radius: 0.5rem;
+    background-color: rgba(54, 166, 160, 0.12);
+}
+
+@media (max-width: 576px) {
+    .milestone-actions {
+        align-items: flex-end;
+        flex-direction: column;
+    }
+}
+
 /* =========================
    Project Cards
 ========================= */
