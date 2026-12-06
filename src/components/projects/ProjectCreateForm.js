@@ -77,11 +77,13 @@ export default function ProjectCreateForm() {
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [pendingProject, setPendingProject] = useState(null);
+    const [submitStatus, setSubmitStatus] = useState("");
 
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
         setIsSubmitting(true);
+        setSubmitStatus(pendingProject ? "Checking project status..." : "Creating project...");
         let projectToConfirm = pendingProject;
 
         try {
@@ -122,6 +124,7 @@ export default function ProjectCreateForm() {
                     accepted: true
                 };
                 setPendingProject(projectToConfirm);
+                setSubmitStatus("Confirming project...");
             }
 
             const { projects, createdProject } = await findCreatedProject(projectToConfirm);
@@ -151,6 +154,7 @@ export default function ProjectCreateForm() {
             );
         } finally {
             setIsSubmitting(false);
+            setSubmitStatus("");
         }
     }
 
@@ -236,7 +240,7 @@ export default function ProjectCreateForm() {
                         disabled={isSubmitting}
                     >
                         {isSubmitting
-                            ? (pendingProject ? "Checking..." : "Creating...")
+                            ? submitStatus
                             : (pendingProject ? "Check project status" : "Create project")}
                     </button>
                 </form>
