@@ -1,140 +1,208 @@
-#### **1. Set Up Your Project Directory**
+============================================================
+MYJAMJAR - PROJECT MANAGEMENT DASHBOARD
+https://assessment-3-nextjs.vercel.app/
+============================================================
 
-First, create a new directory for your project and navigate into it:
+CONTENTS
 
-```bash
-mkdir my-nextjs-app
-cd my-nextjs-app
-```
+1. About the Project
+2. Application Features
+   2.1 Dashboard Homepage
+   2.2 Projects Page
+   2.3 Tasks Page
+   2.4 People Page
+   2.5 Library Page
+   2.6 About Page
+3. Technologies Used
+4. Getting Started
+5. Installation
+6. API Integration
+7. Running the Application
+8. Deployment
 
-#### **2. Initialise a New NPM Project**
 
-Initialise a new NPM project. This will create a `package.json` file:
+1. ABOUT THE PROJECT
 
-```bash
-npm init -y
-```
+MyJamJar is a project management dashboard developed using Next.js and
+React. It connects to the JamJar API to retrieve and manage workspace
+information.
 
-The `-y` flag automatically accepts the default settings, but you can omit it if you prefer to go through each prompt manually.
+The application provides a central place to manage projects, tasks,
+milestones, team members and attachments.
 
-#### **3. Install Next.js, React, and React DOM**
 
-Next.js requires `react` and `react-dom` as peer dependencies, so you need to install them along with `next`:
+2. APPLICATION FEATURES
 
-```bash
-npm install next react react-dom
-```
 
-#### **4. Configure Your `package.json` for Next.js**
+2.1 DASHBOARD HOMEPAGE
 
-Open your `package.json` file and add scripts to run and build your Next.js application. Update your `package.json` to include the following:
+The main dashboard is the home page and gives users a quick overview of
+workspace activity. It highlights key counts, tasks that need attention,
+progress across projects and recent discussions, allowing users to see
+what is happening without opening each project.
 
-```json
-{
-  "name": "my-nextjs-app",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev", // Script to start the development server
-    "build": "next build", // Script to build the application
-    "start": "next start" // Script to start the production server
-  },
-  "dependencies": {
-    "next": "latest", // Use the latest stable versions
-    "react": "latest",
-    "react-dom": "latest"
-  }
-}
-```
+It includes:
 
-#### **5. Create the Required Directory Structure for App Router**
+- Summary cards: Total projects, open tasks, overdue tasks, and milestones
+  that are incomplete and have a due date.
+- Urgent Tasks: Incomplete tasks that are overdue or due within the next
+  seven days. Selecting a task opens its project's Tasks tab and highlights
+  that task. Tasks without a project link to the Projects page.
+- Project Progress: Progress percentages for up to five projects, based
+  on completed tasks.
+- Recent Discussions: The five newest comments.
 
-Now, manually create the folder structure for a Next.js app using the App Router:
+2.2 PROJECTS PAGE
 
-```bash
-mkdir -p app/api/hello
-mkdir -p styles
-touch app/layout.js app/page.js app/api/hello/route.js styles/globals.css
-```
+The Projects page is the workspace's central place to view and manage
+projects. Project cards show each project's name, description and
+task-completion progress. Users can create projects, edit project details
+or delete a project after confirming.
 
-This will create the following structure:
+Selecting a project opens its detail page, with four tabs:
 
-```
-my-nextjs-app/
-├── app/
-│   ├── api/
-│   │   └── hello/
-│   │       └── route.js
-│   ├── layout.js
-│   └── page.js
-├── styles/
-│   └── globals.css
-├── package.json
-└── node_modules/
-```
+- Overview: Task-count cards, upcoming milestones and recent discussions.
+  Selecting a task-count card opens the Tasks tab with that status filter.
+- Tasks: Tasks for that project, which can be filtered by status or
+  assignee and sorted by due date or name.
+- Milestones: View, create and delete project milestones.
+- Discussion: View comments associated with the project.
 
-#### **6. Add Basic Content to Your Files**
+2.3 TASKS PAGE
 
-Now, you need to add some basic content to each file to get your Next.js project up and running.
+The Tasks page provides a workspace-wide view of tasks. Users can create
+tasks with a name, project, description and optional due date. Tasks can
+also be filtered by project, assignee or status, and sorted by name or due
+date. The task list uses a table on desktop and a card layout on smaller
+screens.
 
-**`app/page.js`**:
+Selecting a task opens a details modal. From there, users can change its
+status; edit its name, project, description, assignee or due date; and
+delete it with confirmation.
 
-```jsx
-// app/page.js
-export default function HomePage() {
-  return (
-    <main>
-      <h1>Welcome to the App Router in Next.js 13!</h1>
-    </main>
-  );
-}
-```
+The modal also supports managing checklist items by adding, editing,
+completing and deleting them. Users can also view paginated comments
+or add a comment.
 
-**`app/layout.js`**:
+2.4 PEOPLE PAGE
 
-```jsx
-// app/layout.js
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>{children}</body>
-    </html>
-  );
-}
-```
+The People page gives users an overview of team members and their
+assigned work. Each card shows a person's name, email and number of
+open tasks.
 
-**`app/api/hello/route.js`**:
+Selecting a card opens further details, including email verification
+status, join date and assigned tasks, with due dates and relevant
+status indicators.
 
-```javascript
-// app/api/hello/route.js
-export function GET(request) {
-  return new Response(JSON.stringify({ message: "Hello, world!" }), {
-    headers: { "Content-Type": "application/json" },
-  });
-}
-```
+2.5 LIBRARY PAGE
 
-**`styles/globals.css`**:
+The Library page is intended to bring attachments and time logs together.
+Currently, users can browse attachment records and search by filename
+or uploader. File size and date-added information are not available
+in the current API data.
 
-```css
-/* styles/globals.css */
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-}
-```
+Attachment upload, download, delete and save-edits actions are not
+functional yet. The Time Logs tab is a placeholder.
 
-#### **7. Start the Development Server**
+2.6 ABOUT PAGE
 
-Now, start the Next.js development server to see your project in action:
+The About page describes MyJamJar's purpose and introduces its main
+features. It helps users understand how the dashboard brings project,
+task, team and shared-resource information together.
 
-```bash
-npm run dev
-```
 
-This command will start the development server at `http://localhost:3000`.
+3. TECHNOLOGIES USED
 
-### **Summary**
+- Next.js
+- React
+- JavaScript
+- Bootstrap
+- CSS
+- Lucide React
+- Axios
+- JamJar API
 
-By following these steps, you have manually created a Next.js project using NPM without using `npx` or the `create-next-app` tool. You now have a basic project structure that uses the App Router (`app/` directory) in Next.js 13, with scripts configured to run, build, and start your Next.js application.
+
+4. GETTING STARTED
+
+Requirements:
+- Node.js
+- npm
+- Access to the JamJar API
+- A valid JamJar workspace and account
+
+
+5. INSTALLATION
+
+1. Clone the GitHub repository:
+
+   git clone <repository-url>
+
+2. Open the project folder:
+
+   cd assessment-3-nextjs
+
+3. Install the project dependencies:
+
+   npm install
+
+4. Create a .env.local file in the root of the project.
+
+5. Add the required API configuration:
+
+   API_URL=your-api-url
+   WORKSPACE_ID=your-workspace-id
+   INTEGRATION_NAME=your-integration-name
+
+   Replace these example values with the configuration supplied for
+   your JamJar workspace. Do not share or commit your environment file.
+
+6. Start the development server:
+
+   npm run dev
+
+7. Open http://localhost:3000 in your browser.
+
+
+6. API INTEGRATION
+
+MyJamJar uses the JamJar API to retrieve and manage workspace data.
+
+The application communicates with the API using Axios. Requests include
+the required workspace and integration information in their headers.
+
+Authenticated requests also include a Bearer token obtained through
+the application's login process. The token is stored in an HTTP-only
+cookie and retrieved by the server when making authenticated requests.
+
+The API is used to manage:
+- Projects
+- Tasks
+- Milestones
+- Checklist items
+- Comments
+- Users
+- Attachments
+
+API responses are used to display workspace information and update data
+when users perform actions within the dashboard.
+
+
+7. RUNNING THE APPLICATION
+
+Create a production build:
+   npm run build
+
+Run the production version locally:
+   npm start
+
+Check for linting issues:
+   npm run lint
+
+
+8. DEPLOYMENT
+
+The application is deployed using Vercel. The required environment
+variables must also be configured in the Vercel project settings for
+the deployed application to communicate with the JamJar API.
+
