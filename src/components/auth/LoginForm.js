@@ -32,6 +32,7 @@ export default function LoginForm() {
                 return;
             }
 
+            sessionStorage.setItem("workspace_authenticated", "true");
             window.location.href = "/";
 
         } catch (error) {

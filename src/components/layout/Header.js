@@ -11,6 +11,8 @@ import "./Header.css";
 export default function Header({ isAuthenticated }) {
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [sessionAuthenticated, setSessionAuthenticated] = useState(isAuthenticated);
+
     async function handleLogout() {
         try {
             const response = await fetch("/api/auth/logout", {
@@ -18,6 +20,7 @@ export default function Header({ isAuthenticated }) {
             });
 
             if (response.ok) {
+                sessionStorage.setItem("workspace_authenticated", "false");
                 window.location.href = "/login";
             }
         } catch (error) {
@@ -38,7 +41,19 @@ export default function Header({ isAuthenticated }) {
         setMenuOpen(false);
     }, [pathname]);
 
-    return isAuthenticated ? (
+    useEffect(() => {
+        const sessionValue = isAuthenticated ? "true" : "false";
+
+        if (sessionStorage.getItem("workspace_authenticated") !== sessionValue) {
+            sessionStorage.setItem("workspace_authenticated", sessionValue);
+        }
+
+        setSessionAuthenticated(
+            sessionStorage.getItem("workspace_authenticated") === "true"
+        );
+    }, [isAuthenticated]);
+
+    return sessionAuthenticated ? (
         <header className="site-header">
             <div className="container header-container">
 
