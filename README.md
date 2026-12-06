@@ -1,7 +1,5 @@
-============================================================
 MYJAMJAR - PROJECT MANAGEMENT DASHBOARD
 https://assessment-3-nextjs.vercel.app/
-============================================================
 
 CONTENTS
 
